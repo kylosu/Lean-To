@@ -48,4 +48,30 @@ public static class LeanToKit
         ctx.Setup($"Developer spawned LeanTo_LeanTo at {cell} facing {rot} (the place worker comes in ticket 03)");
         return thing;
     }
+
+    // A camp of `count` colonists, each on its own lean-to cell (25 per row, rows 3 cells apart), waiting until all are asleep.
+    // Fills `pawns`; the caller destroys them. Used by the perf cases and by ModHarness.PerfSetup.
+    public static IEnumerable<Wait> Camp(BatchContext ctx, int count, List<Pawn> pawns)
+    {
+        const int perRow = 25;
+        int rows = (count + perRow - 1) / perRow;
+        var area = Kit.Area(ctx, perRow, 3 * rows + 1);
+        yield return Wait.Ticks(1);
+        var cells = new List<IntVec3>();
+        for (int i = 0; i < count; i++)
+        {
+            var cell = new IntVec3(area.minX + i % perRow, 0, area.minZ + 1 + 3 * (i / perRow));
+            SpawnLeanTo(ctx, cell, Rot4.South);
+            var pawn = Sleeper(ctx, cell);
+            pawn.apparel?.DestroyAll();
+            pawns.Add(pawn);
+            cells.Add(cell);
+        }
+        var keep = Kit.All(pawns.Select((p, i) => KeepAsleep(p, null, cells[i])).ToArray());
+        var asleep = Wait.Until(() => pawns.All(Asleep), 4000, keep);
+        yield return asleep;
+        if (asleep.TimedOut) throw new SetupException("the camp did not fall asleep");
+        // Hold rest low so they stay asleep through a long measurement window.
+        foreach (var p in pawns) p.needs.rest.CurLevel = 0.05f;
+    }
 }

@@ -21,3 +21,18 @@ From the [spec](../spec.md), sections "Compatibility" and "Testing seams" (Perf,
 - The spec's "Compatibility" section is updated with the results.
 
 ## Comments
+
+Partly done 2026-12-06. Still ready-for-agent: the save add/remove check and two absent mods are pending (below).
+
+Perf (new batch `leanto-perf`, `DevTests/PerfBatch.cs`; `ModHarness.PerfSetup` puts 50 sleepers under lean-tos for the shared batch). Situation: 50 colonists asleep under lean-tos, so every read takes the covered branch. Budgets are mine and not yet approved by the user, and deliberately loose: StatPart under 0.5 ms for one pass of 50 comfort-stat reads, postfix under 0.5 ms for 50 wake-ups in one hour, 50 cover lookups under 0.1 ms.
+- Run 20261206-200707-leanto-perf-s1-527319e7, 3 pass / 0 fail. `perf.stat-part`: 0.0429 ms with the part, 0.0343 without, so 0.0086 ms added per 50-read pass (0.00017 ms per read). `perf.apply-bed-thoughts`: 0.00396 vs 0.00328 ms per call, 0.00068 ms added, 0.034 ms for 50 wake-ups. `perf.cover-lookup`: 0.0043 ms per 50 lookups.
+- Shared `perf` batch, `--mods perf` (Dubs), run 20261206-200733-perf-s1-d0382c53, pass: `perf.mod-tick` 0.0005 ms/tick over 1800 ticks.
+- The covered-cell check is a per-cell thing-list scan and is far under budget, so the map grid from the spec is not needed.
+
+Compatibility (sets `bigbedbuff` and `vfe-classical` added to `devtests.json`; `leanto-sleep` and `leanto-warmth` run under each, seed 1, no log errors):
+- Big Bed Buff: sleep 20261206-200753-leanto-sleep-s1-17233dad (4 pass), warmth 20261206-200805-leanto-warmth-s1-edb92533 (5 pass). Works, no stacking or clash: its transpiler adds its own bed buff inside the method, our postfix only removes `SleptOutside` and `SleptInCold`. The batches sleep on spots and ground, so its big-bed path was not exercised.
+- VFE Classical with Vanilla Expanded Framework: sleep 20261206-200831-leanto-sleep-s1-90e419c8 (4 pass), warmth 20261206-200848-leanto-warmth-s1-a98395b6 (5 pass). Works, no clash. The `vfe-classical` set needs Core after `ludeon.rimworld` or the launcher refuses it.
+- Soft Warm Beds and Camping Tent: PENDING. Not in the Workshop folder; the user needs to subscribe before they can be tested. Slept in the Cold Rework likewise.
+- No conflicts, so no new tickets.
+
+Save add/remove: NOT verified. The shared harness can't swap the mod list between loads (a run's set is fixed, and it has no load-an-existing-save mode; Loot Scavenging's `tools/removal-check` is a separate developer probe mod). Static check: the mod has no `ExposeData`, game, map or thing comps, hediffs or thought defs, and its patches change only in-memory defs, so the only saved item is the lean-to building, which vanilla drops with its missing-def warning. To close it, port Loot Scavenging's `tools/removal-check` (a new probe mod, so ask first) and check the log for anything beyond that warning.
