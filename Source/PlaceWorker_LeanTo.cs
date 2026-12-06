@@ -40,10 +40,13 @@ public class PlaceWorker_LeanTo : PlaceWorker
         if (bed == null) return true;
 
         var bedDef = (ThingDef)GenConstruct.BuiltDefOf(bed.def);
-        if (otherBed || GenAdj.OccupiedRect(bed.Position, bed.Rotation, bedDef.Size) != rect)
-            return "LeanTo_PlacePartialBed".Translate();
-        if (bed.Rotation != rot)
+        var bedRect = GenAdj.OccupiedRect(bed.Position, bed.Rotation, bedDef.Size);
+        if (otherBed) return "LeanTo_PlacePartialBed".Translate();
+        if (bedRect == rect && bed.Rotation == rot) return true;
+        // Turning the lean-to to the bed's rotation at the same spot would cover the bed exactly (an even-sized footprint
+        // shifts by a cell when it turns, so the rotation is wrong even though the rectangles differ): tell the player to turn it.
+        if (bed.Rotation != rot && bedRect == GenAdj.OccupiedRect(loc, bed.Rotation, ((ThingDef)checkingDef).Size))
             return "LeanTo_PlaceWrongRotation".Translate();
-        return true;
+        return "LeanTo_PlacePartialBed".Translate();
     }
 }

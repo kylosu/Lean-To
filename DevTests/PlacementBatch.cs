@@ -73,8 +73,9 @@ public sealed class PlacementBatch : LeanToBatch
         {
             var a = ctx.Begin(Architect);
             IEnumerable<Designator> Flat(IEnumerable<Designator> ds) => ds.SelectMany(d => d is Designator_Dropdown dd ? Flat(dd.Elements) : new[] { d });
+            // The Architect tab sorts by each designator's Order (a def's uiOrder); the resolved list itself is unsorted.
             var order = Flat(DefDatabase<DesignationCategoryDef>.GetNamed("Furniture").AllResolvedDesignators)
-                .OfType<Designator_Build>().Select(d => d.PlacingDef.defName).ToList();
+                .OrderBy(d => d.Order).OfType<Designator_Build>().Select(d => d.PlacingDef.defName).ToList();
             int Pos(string n) => order.IndexOf(n);
             a.Observe("furniture", string.Join(", ", order.Take(14)));
             a.Expect("order", "sleeping spots < both lean-tos < beds");
@@ -83,7 +84,7 @@ public sealed class PlacementBatch : LeanToBatch
             if (listed)
             {
                 int lastSpot = new[] { "SleepingSpot", "DoubleSleepingSpot" }.Max(Pos);
-                int firstBed = new[] { "Bed", "DoubleBed", "Bedroll", "BedrollDouble" }.Min(Pos);
+                int firstBed = new[] { "Bed", "DoubleBed", "Bedroll", "BedrollDouble" }.Select(Pos).Where(p => p >= 0).DefaultIfEmpty(int.MaxValue).Min();
                 a.Step(Pos(Lean) > lastSpot && Pos(Wide) > lastSpot, "both come after the sleeping spots");
                 a.Step(Pos(Lean) < firstBed && Pos(Wide) < firstBed, "both come before the beds and bedrolls");
             }
@@ -214,7 +215,7 @@ public sealed class PlacementBatch : LeanToBatch
             PlacementKit.Clear(ctx, fixtureZone);
             var cellA = origin;                                    // standing lean-to, bed blueprint
             var cellB = origin + new IntVec3(5, 0, 0);             // standing bed, lean-to blueprint
-            var cellD = origin + new IntVec3(10, 0, 0);            // wide lean-to over a double bed, uninstall then reinstall
+            var cellD = origin + new IntVec3(3, 0, 6);             // wide lean-to over a double bed, uninstall then reinstall
             var worker = Kit.Worker(ctx, origin + new IntVec3(5, 0, -4), WorkTypeDefOf.Construction, SkillDefOf.Construction);
             PlacementKit.ProvideWood(ctx, origin + new IntVec3(5, 0, -3), 450);
             yield return Wait.Ticks(2);
@@ -235,7 +236,12 @@ public sealed class PlacementBatch : LeanToBatch
             Building_Bed BedAt(IntVec3 cell) => cell.GetThingList(map).OfType<Building_Bed>().FirstOrDefault();
             Building_LeanTo LeanAt(IntVec3 cell) => cell.GetThingList(map).OfType<Building_LeanTo>().FirstOrDefault();
 
-            var built = Wait.Until(() => BedAt(cellA) != null && LeanAt(cellB) != null, 14000);
+            // What stands on the bed's cell as the lean-to goes from blueprint to frame to building, so a lost bed shows when.
+            var stages = new List<string>();
+            string Signature() => string.Join("+", cellB.GetThingList(map).Where(t => t.def.category is ThingCategory.Building or ThingCategory.Ethereal).Select(t => t.def.defName).OrderBy(n => n));
+            string last = null;
+            Action track = () => { var sig = Signature(); if (sig != last) { stages.Add(sig); last = sig; } };
+            var built = Wait.Until(() => BedAt(cellA) != null && LeanAt(cellB) != null, 14000, track);
             yield return built;
 
             if (ctx.Applies(BedUnder))
@@ -256,7 +262,7 @@ public sealed class PlacementBatch : LeanToBatch
                 l.Subject(worker);
                 if (Kit.Require(ctx, LeanOver, (okB.Accepted, "the lean-to blueprint was accepted over the standing bed: " + PlacementKit.Describe(okB))))
                 {
-                    l.Observe("bed", BedAt(cellB)?.ThingID ?? "none").Observe("lean-to", LeanAt(cellB)?.ThingID ?? "none");
+                    l.Observe("bed", BedAt(cellB)?.ThingID ?? "none").Observe("lean-to", LeanAt(cellB)?.ThingID ?? "none").Observe("stages", string.Join(" > ", stages));
                     l.Step(LeanAt(cellB) != null, "the colonist finished the lean-to over the bed");
                     l.Step(BedAt(cellB) != null && BedAt(cellB) == bedB && bedB.Spawned, "the original bed is still standing");
                     l.Conclude();
@@ -296,7 +302,7 @@ public sealed class PlacementBatch : LeanToBatch
                 if (Kit.Require(ctx, Reinstall, (packed != null, "an uninstalled wide lean-to exists")))
                 {
                     var report = GenConstruct.CanPlaceBlueprintAt(wideLean.def, cellD, Rot4.South, map, false, packed, packed.InnerThing);
-                    ri.Observe("reinstall check", PlacementKit.Describe(report));
+                    ri.Observe("reinstall check", PlacementKit.Describe(report)).Observe("cell", $"{cellD} on a {map.Size} map, area {area}");
                     ri.Step(report.Accepted && doubleBed.Spawned, "reinstalling over the double bed is accepted");
                     if (report.Accepted)
                     {

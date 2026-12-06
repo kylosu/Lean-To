@@ -11,6 +11,7 @@
     <rotatable>true</rotatable>
     <defaultPlacingRot>South</defaultPlacingRot>
     <fillPercent>0</fillPercent>
+    <clearBuildingArea>false</clearBuildingArea>
     <canOverlapZones>true</canOverlapZones>
     <drawGUIOverlay>false</drawGUIOverlay>
     <techLevel>Neolithic</techLevel>
