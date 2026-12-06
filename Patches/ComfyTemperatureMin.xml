@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!-- Sleeping under a lean-to lowers the minimum comfortable temperature. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>/Defs/StatDef[defName="ComfyTemperatureMin"]/parts</xpath>
+    <value>
+      <li Class="LeanTo.StatPart_LeanTo" />
+    </value>
+  </Operation>
+
+</Patch>

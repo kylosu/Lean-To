@@ -10,6 +10,8 @@
   "runtimeFiles": ["LoadFolders.xml", "LICENSE"],
   "modSets": {
     "default": ["brrainz.harmony", "ludeon.rimworld", "kylemhb.leanto"],
-    "perf": ["brrainz.harmony", "dubwise.dubsperformanceanalyzer.steam", "ludeon.rimworld", "kylemhb.leanto"]
-  }
+    "perf": ["brrainz.harmony", "dubwise.dubsperformanceanalyzer.steam", "ludeon.rimworld", "kylemhb.leanto"],
+    "biotech": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "kylemhb.leanto"]
+  },
+  "batchModSets": { "leanto-warmth-genes": "biotech" }
 }

@@ -3,7 +3,11 @@
 
   <!-- Keys start LeanTo_. -->
 
-  <!-- Placement (ticket 03). -->
+  <!-- Ticket 02: warmth -->
+  <LeanTo_StatLine>Sleeping under a lean-to: {0}</LeanTo_StatLine>
+  <LeanTo_InspectLine>Sleepers under it don't feel outside and are {0} warmer.</LeanTo_InspectLine>
+
+  <!-- Ticket 03: placement -->
   <LeanTo_PlaceOverLeanTo>There is already a lean-to here.</LeanTo_PlaceOverLeanTo>
   <LeanTo_PlaceBlockedByBuilding>Blocked by {0}.</LeanTo_PlaceBlockedByBuilding>
   <LeanTo_PlacePartialBed>A lean-to has to cover a whole bed. This one would cover only part of it.</LeanTo_PlacePartialBed>
