@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimWorldDevTests;
+using Verse;
 
 namespace LeanTo.DevTests;
 
@@ -32,6 +33,9 @@ public sealed class ModHarness : HarnessSettings
         .Select(t => (LeanToBatch)Activator.CreateInstance(t))
         .OrderBy(b => b.RunAllOrder).ThenBy(b => b.Id, StringComparer.Ordinal)
         .ToList();
+
+    // The shared perf batch measures ms/tick, so give it a colony where the mod is doing its work: 50 sleepers under lean-tos.
+    public override IEnumerable<Wait> PerfSetup(BatchContext context) => LeanToKit.Camp(context, 50, new List<Pawn>());
 
     public override IEnumerable<Batch> CreateBatches() => Found();
 

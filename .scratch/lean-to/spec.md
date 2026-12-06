@@ -139,7 +139,12 @@ Preview image, gallery images and page illustrations follow `E:/Coding/Templates
 - Biotech genes keep working: the postfix recomputes the cold threshold with gene offsets, as vanilla does.
 - Modded beds work if they are `Building_Bed` with a 1x2 or 2x2 footprint. Other sizes can still be slept under if a pawn's cell is covered, but placement over them is blocked.
 - Other mods that patch `ApplyBedThoughts`, such as Big Bed Buff (Workshop 3201556342) and VFE Classical, need a check that both run together. Bed-insulation mods such as Soft Warm Beds and Slept in the Cold Rework may stack warmth or change the cold thought. Camping Tent needs a check that a lean-to inside a tent changes nothing.
-- Removing the mod from a save: lean-tos become missing defs and are dropped. No saved state of its own.
+- Removing the mod from a save: lean-tos become missing defs and are dropped. No saved state of its own (no `ExposeData`, game, map or thing comps, hediffs or thought defs; the patches change only in-memory defs). Not yet verified by loading a save, see ticket 07.
+- Results (ticket 07, 2026-12-06, sets `bigbedbuff` and `vfe-classical` in `DevTests/devtests.json`):
+  - Big Bed Buff (transpiler on `ApplyBedThoughts`): works, no stacking or clash. Its inserted `UpdateThought` adds its own bed mood buff before our postfix; ours touches only `SleptOutside` and `SleptInCold`. `leanto-sleep` (4 cases) and `leanto-warmth` (5 cases) pass with both loaded and the log has no errors. Those cases sleep on spots and ground, so Big Bed Buff's bed path was not exercised.
+  - VFE Classical (postfix `TellBedAboutThoughts` on `ApplyBedThoughts`, with Vanilla Expanded Framework): works, no clash. It only notifies the bed's comps; same two batches pass, log clean.
+  - Soft Warm Beds and Camping Tent: pending. Not installed, and testing needs the user to subscribe to them.
+- Timing (50 covered sleepers, Stopwatch): StatPart adds 0.009 ms to a 50-read pass, the postfix 0.00068 ms per call (0.034 ms for 50 wake-ups), a cover lookup 0.00009 ms. The per-cell thing scan is fast enough; no map grid.
 
 ## Translation
 

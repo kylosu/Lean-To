@@ -11,6 +11,8 @@
   "modSets": {
     "default": ["brrainz.harmony", "ludeon.rimworld", "kylemhb.leanto"],
     "perf": ["brrainz.harmony", "dubwise.dubsperformanceanalyzer.steam", "ludeon.rimworld", "kylemhb.leanto"],
+    "bigbedbuff": ["brrainz.harmony", "ludeon.rimworld", "AmCh.BigBedBuff", "kylemhb.leanto"],
+    "vfe-classical": ["brrainz.harmony", "ludeon.rimworld", "OskarPotocki.VanillaFactionsExpanded.Core", "OskarPotocki.VFE.Classical", "kylemhb.leanto"],
     "biotech": ["brrainz.harmony", "ludeon.rimworld", "ludeon.rimworld.biotech", "kylemhb.leanto"]
   },
   "batchModSets": { "leanto-warmth-genes": "biotech" }
