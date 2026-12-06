@@ -1,19 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- Cover for a sleeper. Non-edifice so it can sit over a bed or sleeping spot; BuildingOnTop draws it under the sleeping
-       pawn (LayingPawn), the spec's first draw-order candidate. -->
-  <ThingDef ParentName="FurnitureBase">
-    <defName>LeanTo_LeanTo</defName>
-    <label>lean-to</label>
-    <description>A shelter of poles and a wooden roof, built over a bed or a sleeping spot. Anyone asleep under it doesn't feel like they slept outside.</description>
+  <!-- What both sizes share. Non-edifice so it can sit over a bed or sleeping spot; BuildingOnTop draws it under the sleeping
+       pawn (LayingPawn), the spec's first draw-order candidate. FurnitureBase makes it Furniture and minifiable. -->
+  <ThingDef ParentName="FurnitureBase" Name="LeanTo_LeanToBase" Abstract="True">
     <thingClass>LeanTo.Building_LeanTo</thingClass>
-    <graphicData>
-      <texPath>Things/Building/Furniture/LeanTo/LeanTo</texPath>
-      <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1,2)</drawSize>
-    </graphicData>
-    <size>(1,2)</size>
     <altitudeLayer>BuildingOnTop</altitudeLayer>
     <passability>Standable</passability>
     <pathCost>0</pathCost>
@@ -22,23 +13,62 @@
     <fillPercent>0</fillPercent>
     <canOverlapZones>true</canOverlapZones>
     <drawGUIOverlay>false</drawGUIOverlay>
-    <uiOrder>2005</uiOrder>
     <techLevel>Neolithic</techLevel>
     <constructionSkillPrerequisite>0</constructionSkillPrerequisite>
     <statBases>
-      <MaxHitPoints>80</MaxHitPoints>
-      <WorkToBuild>600</WorkToBuild>
       <Flammability>1</Flammability>
       <Beauty>0</Beauty>
+    </statBases>
+    <building>
+      <isEdifice>false</isEdifice>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+    <placeWorkers>
+      <li>LeanTo.PlaceWorker_LeanTo</li>
+    </placeWorkers>
+  </ThingDef>
+
+  <!-- uiOrder 2005 and 2006 put both right after the sleeping spots (2000) and before the beds (2010 and up). -->
+  <ThingDef ParentName="LeanTo_LeanToBase">
+    <defName>LeanTo_LeanTo</defName>
+    <label>lean-to</label>
+    <description>A shelter of poles and a wooden roof, built over a bed or a sleeping spot. Anyone asleep under it doesn't feel like they slept outside.</description>
+    <graphicData>
+      <texPath>Things/Building/Furniture/LeanTo/LeanTo</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1,2)</drawSize>
+    </graphicData>
+    <size>(1,2)</size>
+    <uiOrder>2005</uiOrder>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <WorkToBuild>600</WorkToBuild>
       <Mass>8</Mass>
     </statBases>
     <costList>
       <WoodLog>25</WoodLog>
     </costList>
-    <building>
-      <isEdifice>false</isEdifice>
-      <ai_chillDestination>false</ai_chillDestination>
-    </building>
+  </ThingDef>
+
+  <ThingDef ParentName="LeanTo_LeanToBase">
+    <defName>LeanTo_WideLeanTo</defName>
+    <label>wide lean-to</label>
+    <description>A wider shelter of poles and a wooden roof, built over a double bed or a double sleeping spot. Anyone asleep under it doesn't feel like they slept outside.</description>
+    <graphicData>
+      <texPath>Things/Building/Furniture/LeanTo/WideLeanTo</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(2,2)</drawSize>
+    </graphicData>
+    <size>(2,2)</size>
+    <uiOrder>2006</uiOrder>
+    <statBases>
+      <MaxHitPoints>120</MaxHitPoints>
+      <WorkToBuild>900</WorkToBuild>
+      <Mass>14</Mass>
+    </statBases>
+    <costList>
+      <WoodLog>40</WoodLog>
+    </costList>
   </ThingDef>
 
 </Defs>
