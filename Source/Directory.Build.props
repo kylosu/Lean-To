@@ -1,0 +1,6 @@
+<Project>
+  <!-- Keep build intermediates out of Source, under the ignored work folder. -->
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>..\work\obj\</BaseIntermediateOutputPath>
+  </PropertyGroup>
+</Project>

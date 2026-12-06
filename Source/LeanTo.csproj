@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    RimWorld 1.7 only: net9.0 against the installed game, output to 1.7/Assemblies.
+      dotnet build Source/LeanTo.csproj -c Release
+  -->
+  <PropertyGroup>
+    <AssemblyName>LeanTo</AssemblyName>
+    <RootNamespace>LeanTo</RootNamespace>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>12</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <NoStdLib>true</NoStdLib>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <OutputPath>..\1.7\Assemblies\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <Deterministic>true</Deterministic>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <RimWorldPath Condition="'$(RimWorldPath)' == ''">E:\Steam\steamapps\common\RimWorld</RimWorldPath>
+    <HarmonyPath Condition="'$(HarmonyPath)' == ''">E:\Steam\steamapps\workshop\content\294100\2009463077\1.7\Assemblies\0Harmony.dll</HarmonyPath>
+    <TranslateTool Condition="'$(TranslateTool)' == ''">$(MSBuildThisFileDirectory)..\..\RimWorldTranslate\rwtranslate.py</TranslateTool>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(RimWorldPath)\System.*.dll;$(RimWorldPath)\Assembly-CSharp.dll;$(RimWorldPath)\UnityStubs.dll;$(RimWorldPath)\Waylith.UnityCompat.dll;$(RimWorldPath)\Waylith.dll;$(RimWorldPath)\Brutal.Core.Numerics.dll;$(RimWorldPath)\Brutal.Core.Common.dll;$(RimWorldPath)\netstandard.dll" Exclude="$(RimWorldPath)\System.IO.Compression.Native.dll">
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(HarmonyPath)</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Compile Remove="obj\**;bin\**" />
+  </ItemGroup>
+
+  <!-- Player-facing C# text must go through Translate(); the shared checker fails the build on a hardcoded English literal. -->
+  <Target Name="CheckTranslations" AfterTargets="Build" Condition="Exists('$(TranslateTool)')">
+    <Exec Command="python &quot;$(TranslateTool)&quot; --mod &quot;$(MSBuildThisFileDirectory)..&quot; check" />
+  </Target>
+</Project>

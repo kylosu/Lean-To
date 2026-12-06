@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Lean-To</name>
+  <author>kylosu</author>
+  <packageId>kylemhb.leanto</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modVersion>0.1.0</modVersion>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+  </loadAfter>
+  <description>Adds a wooden lean-to you build over a bed or sleeping spot. Colonists who sleep under it don't get the "Slept outside" mood penalty, and they sleep a little warmer. A sleeping spot still gives "Slept on ground".
+
+It costs wood and needs no research, so tribal and animal starts can build one on their first day.
+
+Requires Harmony.</description>
+</ModMetaData>
