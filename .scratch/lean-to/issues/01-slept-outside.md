@@ -1,7 +1,7 @@
 # 01: Lean-to removes "Slept outside", end to end
 
 Type: build
-Status: ready-for-agent
+Status: done
 Blocked by: none
 Recommended model: sonnet
 
@@ -24,3 +24,13 @@ From the [spec](../spec.md), sections "Verified vanilla behaviour" and "Cover":
 - The batch covers each of the above.
 
 ## Comments
+
+Done. Added the lean-to def (`LeanTo_LeanTo`, 1x2, 25 WoodLog, non-edifice, BuildingOnTop, flat placeholder PNGs), `LeanToCover.IsCovered` (cover = a `Building_LeanTo` on the pawn's cell), the `ApplyBedThoughts` postfix (removes only `SleptOutside`), the Dev Tests setup (`DevTests/`, `tools/leanto_test.py`, lease in `deploy.ps1`) and batch `leanto-sleep`.
+
+Run 20261206-192630-leanto-sleep-s1-d5545e63 (seed 1, default set), overall PASS, 4 pass / 0 fail, no startup errors naming LeanTo. Evidence: `E:\Coding\Templates\tools\rimworld-dev-tests\work\userdata\leanto\LeanToTests\20261206-192630-leanto-sleep-s1-d5545e63\`.
+- `leanto.sleep.canary` pass: def loaded, 1x2, 25 wood, not an edifice, no research, postfix attached.
+- `leanto.sleep.spot` pass: real sleep on a sleeping spot, covered `outside=0 onGround=1`, uncovered `outside=1 onGround=1`.
+- `leanto.sleep.ground` pass: same on bare ground, same counts.
+- `leanto.sleep.wild-no-errors` pass: wild man and muffalo on a lean-to cell, no exception, no Slept outside.
+
+Unverified: wild pawns were checked by calling `ApplyBedThoughts` directly, not by a real sleep. The lean-to was spawned over the spot with `GenSpawn` (place worker is ticket 03). Cold threshold, StatPart and inspect string are tickets 02 and later.
