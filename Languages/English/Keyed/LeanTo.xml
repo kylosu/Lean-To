@@ -3,4 +3,8 @@
 
   <!-- Keys start LeanTo_. -->
 
+  <!-- Ticket 02: warmth -->
+  <LeanTo_StatLine>Sleeping under a lean-to: {0}</LeanTo_StatLine>
+  <LeanTo_InspectLine>Sleepers under it don't feel outside and are {0} warmer.</LeanTo_InspectLine>
+
 </LanguageData>
