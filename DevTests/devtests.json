@@ -1,0 +1,15 @@
+{
+  "name": "Lean-To",
+  "argPrefix": "leanto",
+  "modDir": "E:/Steam/steamapps/common/RimWorld/Mods/Lean-To",
+  "productionDll": "1.7/Assemblies/LeanTo.dll",
+  "devBuild": "work/devtests/LeanTo.DevTests.dll",
+  "devProject": "DevTests/LeanTo.DevTests.csproj",
+  "evidenceFolder": "LeanToTests",
+  "runtimeFolders": ["About", "1.7", "Defs", "Patches", "Languages", "Textures"],
+  "runtimeFiles": ["LoadFolders.xml", "LICENSE"],
+  "modSets": {
+    "default": ["brrainz.harmony", "ludeon.rimworld", "kylemhb.leanto"],
+    "perf": ["brrainz.harmony", "dubwise.dubsperformanceanalyzer.steam", "ludeon.rimworld", "kylemhb.leanto"]
+  }
+}
