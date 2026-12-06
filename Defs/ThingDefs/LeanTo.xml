@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Cover for a sleeper. Non-edifice so it can sit over a bed or sleeping spot; BuildingOnTop draws it under the sleeping
+       pawn (LayingPawn), the spec's first draw-order candidate. -->
+  <ThingDef ParentName="FurnitureBase">
+    <defName>LeanTo_LeanTo</defName>
+    <label>lean-to</label>
+    <description>A shelter of poles and a wooden roof, built over a bed or a sleeping spot. Anyone asleep under it doesn't feel like they slept outside.</description>
+    <thingClass>LeanTo.Building_LeanTo</thingClass>
+    <graphicData>
+      <texPath>Things/Building/Furniture/LeanTo/LeanTo</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1,2)</drawSize>
+    </graphicData>
+    <size>(1,2)</size>
+    <altitudeLayer>BuildingOnTop</altitudeLayer>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <rotatable>true</rotatable>
+    <defaultPlacingRot>South</defaultPlacingRot>
+    <fillPercent>0</fillPercent>
+    <canOverlapZones>true</canOverlapZones>
+    <drawGUIOverlay>false</drawGUIOverlay>
+    <uiOrder>2005</uiOrder>
+    <techLevel>Neolithic</techLevel>
+    <constructionSkillPrerequisite>0</constructionSkillPrerequisite>
+    <statBases>
+      <MaxHitPoints>80</MaxHitPoints>
+      <WorkToBuild>600</WorkToBuild>
+      <Flammability>1</Flammability>
+      <Beauty>0</Beauty>
+      <Mass>8</Mass>
+    </statBases>
+    <costList>
+      <WoodLog>25</WoodLog>
+    </costList>
+    <building>
+      <isEdifice>false</isEdifice>
+      <ai_chillDestination>false</ai_chillDestination>
+    </building>
+  </ThingDef>
+
+</Defs>
