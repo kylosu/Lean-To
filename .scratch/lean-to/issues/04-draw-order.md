@@ -1,7 +1,7 @@
 # 04: Draw order with a placeholder
 
 Type: prototype
-Status: ready-for-agent
+Status: done
 Blocked by: 03
 Recommended model: sonnet
 
@@ -36,3 +36,7 @@ Observations:
 - Caveat: placeholder is opaque and uniform; the above verdict mostly reflects that. Dusk lighting (20:10) darkens all shots equally.
 
 Awaiting author's choice.
+
+### 2026-12-07 decision
+
+The author chose "Above the sleeper" when asked which draw layer to use, after the comparison sheets. Both defs now use `PawnUnused` (shared parent `LeanTo_LeanToBase`), and the spec's "Draw order" section records the decision. For tickets 05 and 06: `drawSize` stays at the footprint (no overhang), and the art must keep the sleeper's head area open or see-through, since an opaque texture at this layer hides the sleeper.

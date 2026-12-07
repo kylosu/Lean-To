@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- What both sizes share. Non-edifice so it can sit over a bed or sleeping spot; BuildingOnTop draws it under the sleeping
-       pawn (LayingPawn), the spec's first draw-order candidate. FurnitureBase makes it Furniture and minifiable. -->
+  <!-- What both sizes share. Non-edifice so it can sit over a bed or sleeping spot; PawnUnused draws the roof over the sleeping
+       pawn (LayingPawn), as the author chose in ticket 04, so the art keeps the sleeper's head area open. FurnitureBase makes it Furniture and minifiable. -->
   <ThingDef ParentName="FurnitureBase" Name="LeanTo_LeanToBase" Abstract="True">
     <thingClass>LeanTo.Building_LeanTo</thingClass>
-    <altitudeLayer>BuildingOnTop</altitudeLayer>
+    <altitudeLayer>PawnUnused</altitudeLayer>
     <passability>Standable</passability>
     <pathCost>0</pathCost>
     <rotatable>true</rotatable>

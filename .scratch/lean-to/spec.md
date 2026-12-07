@@ -84,12 +84,11 @@ Shared: `thingClass` `LeanTo.Building_LeanTo`, `building.isEdifice` false, `clea
 
 ### Draw order (first art decision)
 
-Sleeping pawns draw at `LayingPawn`. The lean-to can draw:
+Decided 2026-12-07 (ticket 04): the lean-to draws **above the sleeper**, at `PawnUnused`. Sleeping pawns draw at `LayingPawn`, so the roof covers the head end and reads as shelter.
 
-- **Below the sleeper** (`BuildingOnTop`): the pawn's head and blanket stay visible on top of the lean-to, like a bed. It reads less like being "under" something, but it's simple and never hides who is asleep.
-- **Above the sleeper** (`PawnUnused` or higher): the roof covers the head end, which looks right but can hide the pawn's head and its selection.
-
-Settle this first with a flat placeholder texture in game, before generating art. Test it over a sleeping spot, bedroll and wooden bed, in all four rotations, with a pawn asleep and with a pawn walking past. Draw order is more than one altitude: check overlap with neighbouring furniture and the pawn behind it too. The recommendation is to start below the sleeper. Go above only if below doesn't read as shelter at normal zoom.
+- The in-game captures showed an opaque texture at this layer hides the sleeper's head and body and any pawn standing on a lean-to cell. The art must therefore leave the sleeper's head area open or see-through: a raised roof whose underside shows the pawn, not a solid slab.
+- `drawSize` stays at the footprint. Any overhang clips pawns standing beside the lean-to and the edge of neighbouring furniture.
+- The other option, below the sleeper at `BuildingOnTop`, kept every sleeper visible but read as a slab under them, not shelter.
 
 ## Artwork
 
