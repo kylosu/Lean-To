@@ -17,9 +17,9 @@
   <loadAfter>
     <li>brrainz.harmony</li>
   </loadAfter>
-  <description>Adds a wooden lean-to you build over a bed or sleeping spot. Colonists who sleep under it don't get the "Slept outside" mood penalty, and they sleep a little warmer. A sleeping spot still gives "Slept on ground".
+  <description>Adds a lean-to and a wide lean-to, wooden shelters you build over a bed, a sleeping spot or bare ground. A pawn asleep under one doesn't get "Slept outside" and is 5°C warmer while it sleeps. A sleeping spot still gives "Slept on ground".
 
-It costs wood and needs no research, so tribal and animal starts can build one on their first day.
+They cost 25 and 40 wood and need no research, so a tribal or animal start can build one on day one. Safe to add to an existing game.
 
 Requires Harmony.</description>
 </ModMetaData>
