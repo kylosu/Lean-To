@@ -18,6 +18,7 @@ public sealed class CampfireBatch : LeanToBatch
 {
     private const string Scene = "leanto.campfire.scene";
     private const float CameraSize = 4.2f;   // half the frame height in cells: both shelters, the fire and the muffalo
+    private const float StillSize = 4.6f;    // the still shows a little more forest round the camp
     private const float Hour = 22.5f;
     private const double ClipSeconds = 10;
 
@@ -173,7 +174,9 @@ public sealed class CampfireBatch : LeanToBatch
 
             var centre = fire.ToVector3Shifted() + new UnityEngine.Vector3(0f, 0f, 0.5f);
             var written = new List<string>();
-            foreach (var w in ShowcaseBatch.Shoot(ctx, "campfire", centre, written, CameraSize)) yield return w;
+            // The still frames the camp high, so the preview's title has open ground below it; the clip stays centred.
+            var stillCentre = fire.ToVector3Shifted() + new UnityEngine.Vector3(0f, 0f, -1.0f);
+            foreach (var w in ShowcaseBatch.Shoot(ctx, "campfire", stillCentre, written, StillSize)) yield return w;
             c.Observe("still", string.Join(", ", written.Select(Path.GetFileName)));
 
             if (RunRecording.Enabled)

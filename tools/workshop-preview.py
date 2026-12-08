@@ -3,15 +3,14 @@
 Usage:
   python tools/workshop-preview.py [still.png]
 
-Styled after Better Looking Overlays' preview: one die-cut sticker on a sunburst, under the title. The sticker is the forest
-camp at night: a lit campfire with a sleeper under a lean-to on either side and a muffalo asleep above it. The still comes from
+The forest camp at night fills the frame: a lit campfire with a sleeper under a lean-to on either side and a muffalo asleep
+above it. The title and subtitle sit over a darkened band at the bottom. The still comes from
 `python tools/leanto_test.py run leanto-campfire --seed 1`, copied to work/campfire/campfire.png.
 """
-import math
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 STILL = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "work" / "campfire" / "campfire.png"
@@ -22,14 +21,9 @@ W, H = 1280, 720
 INK = (24, 20, 18, 255)
 CREAM = (250, 240, 218, 255)
 GOLD = (227, 176, 75, 255)  # the mod's accent
-SHADOW = (10, 20, 40, 150)
-# A cold night sky, so the thatch and the gold title stand out.
-RAY_LIGHT, RAY_DARK = (64, 96, 140, 255), (50, 78, 120, 255)
-RAYS, RAY_CENTRE = 28, (930, 300)
-# The camp in the 2560x1440 still: the fire at the centre, the muffalo above it, a lean-to either side.
-SCENE_BOX = (480, 150, 2080, 1250)
-STICKER_HEIGHT, STICKER_OUTLINE, STICKER_RADIUS = 440, 12, 32
-STICKER_ANGLE, STICKER_AT = -4, (555, 14)
+# The whole 2560x1440 still; the batch frames the camp high, clear of the title.
+SCENE_BOX = (0, 0, 2560, 1440)
+SHADE_FROM, SHADE_ALPHA = 0.55, 190  # the bottom band darkens from this height down, for the title
 TITLE, SUBTITLE = "Lean-To", "Sleep inside, outside"
 TITLE_SIZE, SUBTITLE_SIZE = 150, 62
 STROKE = 12
@@ -40,39 +34,17 @@ def font(size):
     return ImageFont.truetype(str(FONT), size)
 
 
-def sunburst():
-    img = Image.new("RGBA", (W, H), RAY_LIGHT)
-    draw = ImageDraw.Draw(img)
-    cx, cy = RAY_CENTRE
-    reach = 2 * W
-    for i in range(0, RAYS, 2):
-        a0, a1 = 2 * math.pi * i / RAYS, 2 * math.pi * (i + 1) / RAYS
-        draw.polygon([(cx, cy), (cx + reach * math.cos(a0), cy + reach * math.sin(a0)),
-                      (cx + reach * math.cos(a1), cy + reach * math.sin(a1))], fill=RAY_DARK)
+def scene():
+    img = Image.open(STILL).convert("RGBA").crop(SCENE_BOX).resize((W, H), Image.LANCZOS)
+    shade = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(shade)
+    start = int(H * SHADE_FROM)
+    for y in range(start, H):
+        d.line([(0, y), (W, y)], fill=int(SHADE_ALPHA * (y - start) / (H - start)))
+    dark = Image.new("RGBA", (W, H), INK)
+    dark.putalpha(shade)
+    img.alpha_composite(dark)
     return img
-
-
-def sticker(angle):
-    piece = Image.open(STILL).convert("RGBA").crop(SCENE_BOX)
-    piece = piece.resize((STICKER_HEIGHT * piece.width // piece.height, STICKER_HEIGHT), Image.LANCZOS)
-    mask = Image.new("L", piece.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, piece.width - 1, piece.height - 1], radius=STICKER_RADIUS, fill=255)
-    piece.putalpha(mask)
-    pad = STICKER_OUTLINE * 3
-    cut = Image.new("RGBA", (piece.width + 2 * pad, piece.height + 2 * pad))
-    cut.paste(piece, (pad, pad), piece)
-    edge = cut.getchannel("A").point(lambda p: 255 if p > 128 else 0).filter(ImageFilter.MaxFilter(STICKER_OUTLINE * 2 + 1))
-    out = Image.new("RGBA", cut.size)
-    out.paste(Image.new("RGBA", cut.size, INK), (0, 0), edge)
-    out.alpha_composite(cut)
-    return out.rotate(angle, resample=Image.BICUBIC, expand=True)
-
-
-def place(img, piece, xy, offset=(10, 12)):
-    shadow = Image.new("RGBA", piece.size, SHADOW)
-    shadow.putalpha(ImageChops.multiply(piece.getchannel("A"), Image.new("L", piece.size, SHADOW[3])))
-    img.alpha_composite(shadow, (xy[0] + offset[0], xy[1] + offset[1]))
-    img.alpha_composite(piece, xy)
 
 
 def lettering(img, xy, text, size, fill, stroke=STROKE):
@@ -85,8 +57,7 @@ def lettering(img, xy, text, size, fill, stroke=STROKE):
 
 
 def main():
-    img = sunburst()
-    place(img, sticker(STICKER_ANGLE), STICKER_AT)
+    img = scene()
     lettering(img, (44, 590), TITLE, TITLE_SIZE, CREAM)
     lettering(img, (50, 680), SUBTITLE, SUBTITLE_SIZE, GOLD, stroke=9)
     img = img.convert("RGB")
