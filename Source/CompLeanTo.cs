@@ -69,7 +69,7 @@ public static class SnowOverlays
 {
     // Just above the building's own altitude (AltInc is 0.0385), so the overlay draws over the roof and under whatever is next up.
     private const float Lift = 0.0096f;
-    private const string Path = "Things/Building/Furniture/LeanTo/Snow/";
+    private const string TexturePath = "Things/Building/Furniture/LeanTo/Snow/";
 
     private static readonly Graphic Narrow = Make("LeanToSnow", new Vector2(1f, 2f));
     private static readonly Graphic Wide = Make("WideLeanToSnow", new Vector2(2f, 2f));
@@ -78,7 +78,7 @@ public static class SnowOverlays
 
     private static Graphic Make(string name, Vector2 drawSize) => new GraphicData
     {
-        texPath = Path + name,
+        texPath = TexturePath + name,
         graphicClass = typeof(Graphic_Multi),
         shaderType = ShaderTypeDefOf.Transparent,
         drawSize = drawSize,
