@@ -165,10 +165,10 @@ Three tiers, each in both sizes: **brush** (boughs and brush over poles), **wood
 ### Snow overlay
 
 - **Visual only.** Snow adds no insulation.
-- Shown when any cell of the lean-to has snow depth (`map.snowGrid.GetDepth`) of 0.4 or more; hidden below.
-- Checked on a rare tick (`tickerType` Rare on the base def). The comp keeps a transient bool, not saved and recomputed on spawn; on a change it marks the lean-to's map mesh dirty so the overlay prints or clears. The overlay prints with the building, just above its altitude.
-- **One overlay per size and rotation, shared by all tiers**: `Things/Building/Furniture/LeanTo/Snow/LeanToSnow_north`, `_east`, `_south` and `WideLeanToSnow_*`, six textures. This works only if all three tiers' roofs fill the same silhouette, which the art must keep (design F already fills the footprint).
-- One stage, no gradient. A light-dusting stage can come later without other changes.
+- **Two levels** (decided 2026-12-08): none, light and heavy. The level is set by the deepest snow (`map.snowGrid.GetDepth`) on any cell of the lean-to: light from 0.4, heavy from 0.75, which is vanilla's thick-snow boundary (`WeatherBuildupUtility.GetBuildupCategory`, checked in 1.7.5031: `depth < 0.75` is Medium, otherwise Thick). Snow progresses and regresses: heavy melts to light, then to none.
+- Checked on a rare tick (`tickerType` Rare on the base def). The comp keeps a transient level, not saved and recomputed on spawn; when the level changes it marks the lean-to's map mesh dirty so the overlay prints, swaps or clears. The overlay prints with the building, just above its altitude.
+- **One overlay set per tier and size, two levels each**: `Things/Building/Furniture/LeanTo/Snow/<TierTex>Snow_Light_<view>` and `<TierTex>Snow_Heavy_<view>`, `_south`, `_north` and `_east`, where TierTex is `LeanTo`, `WideLeanTo`, `BrushLeanTo`, `WideBrushLeanTo`, `LogLeanTo` or `WideLogLeanTo`: 36 textures. The tiers no longer share an overlay: the shared one had to be clipped to the intersection of all three roofs, which left a bare strip along the eave and stopped the east surface 6 px short of the foot end. Each overlay is clipped only to its own tier's roof. `SnowOverlays` builds the graphics at startup per lean-to def, naming the textures from the def's `graphicData.texPath`; the comp holds no graphic.
+- Light is patchy drifts, heavy a smooth blanket (candidates B and A in `artwork/lean-to/draw_snow.py`).
 
 ### Artwork
 
@@ -181,14 +181,14 @@ Same object contract and process as "Artwork" above, per tier:
 | Log | Split logs laid side by side as the roof on stout poles; heavier contour, bark ends visible, reads as sturdier. |
 
 - Textures: `BrushLeanTo_*`, `WideBrushLeanTo_*`, `LogLeanTo_*`, `WideLogLeanTo_*`, `_north`, `_east`, `_south`, 12 new, sizes as in the Textures table. All three tiers share design F's silhouette so the snow overlay fits.
-- Snow overlay: white snow with a cool blue shadow, matching vanilla snow, only on the roof's upper surface, transparent elsewhere; contour only where snow overhangs the roof edge.
+- Snow overlay: white snow with a cool blue shadow, matching vanilla snow, only on the roof's upper surface and clipped to that tier's own roof, reaching the eave line and the east foot end and leaving about 1 px of the ink outline visible; transparent elsewhere.
 - Review sheet at map zoom: all three tiers side by side over a sleeping spot, a bedroll and a bed, on soil and on snow, with and without the overlay.
 
 ### Testing
 
 - Insulation per tier: at 2°C below cold comfort brush removes "Slept in the cold" and at 4°C below it doesn't; at 7°C below log removes it and at 9°C below it doesn't. Same for heat. The stat line shows each tier's value.
 - Placement: every tier on every tier is rejected; each tier over a bed of its size works.
-- Snow: with snow depth set to 1 on the lean-to's cells the overlay shows; at 0 it clears within a rare tick. Visual check by screenshot.
+- Snow: depth 0.5 shows the light overlay and 1 the heavy one, each from its own tier's and size's textures; back down to 0.5 returns to light and to 0 clears, each within a rare tick; 0.4 and 0.75 on one cell alone cross the thresholds. Visual check by screenshot.
 - Save: an 0.1.0 save with wood lean-tos loads with no errors and the lean-tos keep working.
 - Perf: the per-def lookup adds nothing measurable to the existing budgets; the rare tick over 100 lean-tos stays under the perf budget.
 
