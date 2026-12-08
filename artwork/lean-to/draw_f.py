@@ -4,7 +4,8 @@ and raised on forked poles along an eave over the bed.
 Views (64 px per cell, light from the upper left, three-quarter camera so a raised point draws further up-screen):
 - south / north: the slope rests on the ground along the left long side and spans the bed's full width, eave along the
   right side, poles under the eave at both ends. It covers the sleeper; the game's name label and sleep Zzz draw over it.
-  The roof spans almost the whole length, so north uses the same drawing as south.
+  North is south mirrored: turned round, the closed side moves to the other long side, so two lean-tos facing opposite
+  ways open toward each other (a camp round a fire).
 - east: the slope rests along the far (north) long side and spans the full width, eave toward the camera.
   West is east mirrored by the game; the design has no handed detail.
 Wide lean-to: the same slope over a 2x2 bed, with a middle pole.
@@ -133,5 +134,6 @@ views = {
 for name, (big, size) in views.items():
     small = big.resize(size, Image.LANCZOS)
     small.save(OUT / f"{name}.png")
-    small.save(OUT / f"{name.replace('_south', '_north')}.png") if name.endswith("_south") else None
+    if name.endswith("_south"):
+        small.transpose(Image.FLIP_LEFT_RIGHT).save(OUT / f"{name.replace('_south', '_north')}.png")
     print("wrote", name, size)

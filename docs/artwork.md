@@ -9,7 +9,8 @@ Follows `E:/Coding/Templates/Steam/rimworld/rimworld-art-guide.md`. The object c
 ## Design F: lengthways thatch slope, full width (approved)
 
 One thatch slope runs the length of the bed. It rests on the ground along one long side and is raised on forked poles along an eave over the bed. It fills the footprint edge to edge and hides the sleeper; the game's name label and sleep Zzz still draw over it, so an occupied lean-to reads as occupied without extra drawing. Depth comes from the shadow falling toward the camera, a thick near end and the poles along the eave.
-- **South and north:** the slope lies along the left side. The north view uses the same drawing as south.
+- **South:** the slope lies along the left side and opens to the right.
+- **North:** south mirrored, so it opens to the left. Turned round, the closed side moves to the other long side, and two lean-tos facing opposite ways open toward each other round a fire.
 - **East:** the slope lies along the far side, and the eave faces the camera.
 - **West:** the game mirrors east, and the design has no handed detail.
 
@@ -24,10 +25,10 @@ Approved textures (SHA-256, first 16 hex digits):
 | Texture | Hash |
 | --- | --- |
 | `LeanTo_south.png` | `C77C78EE2E9C6C71` |
-| `LeanTo_north.png` | `C77C78EE2E9C6C71` |
+| `LeanTo_north.png` | `DAD55561CBE04C42` |
 | `LeanTo_east.png` | `B26841879A7D8F62` |
 | `WideLeanTo_south.png` | `744A902C608E34D6` |
-| `WideLeanTo_north.png` | `744A902C608E34D6` |
+| `WideLeanTo_north.png` | `A2D9D6C67F257DB2` |
 | `WideLeanTo_east.png` | `5F325DFF75FA9399` |
 
 In-game check: run `20261208-074133-leanto-draworder-s1-cbb3011d` (batch `leanto-draworder`) shows every view over the sleeping spot, bedroll and wooden bed and their doubles, in all four rotations.
@@ -43,5 +44,7 @@ In-game check: run `20261208-074133-leanto-draworder-s1-cbb3011d` (batch `leanto
 | 2026-12-08 | All six textures, full-width design F | Approved after the in-game review sheet, then stretched at the author's request | "Approve full width" |
 | 2026-12-08 | All six textures, design F filling the footprint, hashes above | Stretched to the footprint edges after the author marked the expected extent on the preview | "I'd expect the lean to to cover more of the sleeping spot like this" |
 | 2026-12-08 | Workshop preview `About/Preview.png` (`317F4BDB29B9B822`), built by `tools/workshop-preview.py` | Approved; styled after Better Looking Overlays' preview at the author's request | "Approve preview" |
+| 2026-12-08 | North views mirrored from south | Made for the campfire scene the author asked for, with both lean-tos opening toward the fire | "with the inside of the leanto facing the fire" |
+| 2026-12-08 | Workshop preview rebuilt from the campfire scene (`leanto-campfire`) | Candidate, awaiting approval | "I think that should be the preview as well" |
 
 Design D's recipe stays in `artwork/lean-to/draw_views.py` for reference.
