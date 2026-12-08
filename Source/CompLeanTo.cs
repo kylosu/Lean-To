@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -14,55 +16,65 @@ public class CompProperties_LeanTo : CompProperties
 }
 
 /// <summary>
-/// Marks a def as a lean-to, adds the inspect line and, while snow lies on it, prints a snow overlay with the building. A comp's
-/// class is rebuilt from the def on load, and this one saves nothing, so a save names no Lean-To class.
+/// Marks a def as a lean-to, adds the inspect line and, while snow lies on it, prints a snow overlay with the building: a patchy
+/// one for light snow, a blanket for heavy. A comp's class is rebuilt from the def on load, and this one saves nothing, so a save
+/// names no Lean-To class.
 /// </summary>
 public class CompLeanTo : ThingComp
 {
-    /// <summary>Snow depth at which a cell counts as snowy. Vanilla snow shows from about this depth.</summary>
-    public const float SnowDepth = 0.4f;
+    /// <summary>How much snow lies on the roof, which decides the overlay.</summary>
+    public enum SnowLevel { None, Light, Heavy }
+
+    /// <summary>Snow depth at which the roof counts as lightly snowed. Vanilla snow shows from about this depth.</summary>
+    public const float LightSnowDepth = 0.4f;
+
+    /// <summary>Snow depth at which it counts as heavy: vanilla's thick-snow boundary (<c>WeatherBuildupUtility.GetBuildupCategory</c>, 1.7.5031).</summary>
+    public const float HeavySnowDepth = 0.75f;
 
     // Not saved: recomputed on spawn, and kept current by the rare tick.
-    private bool snowy;
+    private SnowLevel level;
 
     public CompProperties_LeanTo Props => (CompProperties_LeanTo)props;
 
-    /// <summary>Whether the snow overlay is showing.</summary>
-    public bool Snowy => snowy;
+    /// <summary>The snow overlay currently showing.</summary>
+    public SnowLevel Level => level;
 
     public override string CompInspectStringExtra() =>
         "LeanTo_InspectLine".Translate(Props.insulationC.ToStringTemperatureOffset("F0"));
 
-    public override void PostSpawnSetup(bool respawningAfterLoad) => snowy = AnyCellSnowy();
+    public override void PostSpawnSetup(bool respawningAfterLoad) => level = CurrentLevel();
 
     public override void CompTickRare()
     {
-        bool now = AnyCellSnowy();
-        if (now == snowy) return;
-        snowy = now;
+        var now = CurrentLevel();
+        if (now == level) return;
+        level = now;
         parent.DirtyMapMesh(parent.Map);
     }
 
     public override void PostPrintOnto(SectionLayer layer)
     {
-        if (snowy) SnowOverlays.For(parent.def).Print(layer, parent, 0f);
+        if (level != SnowLevel.None) SnowOverlays.For(parent.def, level)?.Print(layer, parent, 0f);
     }
 
-    private bool AnyCellSnowy()
+    // The deepest snow on any cell the lean-to covers decides the level.
+    private SnowLevel CurrentLevel()
     {
         var map = parent.Map;
-        if (map == null) return false;
+        if (map == null) return SnowLevel.None;
         var grid = map.snowGrid;
+        float deepest = 0f;
         foreach (var cell in parent.OccupiedRect())
-            if (grid.GetDepth(cell) >= SnowDepth) return true;
-        return false;
+            deepest = Mathf.Max(deepest, grid.GetDepth(cell));
+        return deepest >= HeavySnowDepth ? SnowLevel.Heavy : deepest >= LightSnowDepth ? SnowLevel.Light : SnowLevel.None;
     }
-
 }
 
 /// <summary>
-/// The snow overlay graphics: one per size, shared by every tier. Built at startup on the main thread, as vanilla requires of a
-/// class holding graphics. Graphic_Multi mirrors east for west, as the building's own graphic does.
+/// The snow overlay graphics: a light and a heavy one for every lean-to def, from that def's own tier and size
+/// (<c>Snow/&lt;TierTex&gt;Snow_Light</c> and <c>_Heavy</c>, with <c>_south</c>, <c>_north</c> and <c>_east</c>), so each is clipped to its
+/// own roof. Built at startup on the main thread, as vanilla requires of a class holding graphics. Graphic_Multi mirrors east for
+/// west, as the building's own graphic does.
 /// </summary>
 [StaticConstructorOnStartup]
 public static class SnowOverlays
@@ -71,10 +83,27 @@ public static class SnowOverlays
     private const float Lift = 0.0096f;
     private const string TexturePath = "Things/Building/Furniture/LeanTo/Snow/";
 
-    private static readonly Graphic Narrow = Make("LeanToSnow", new Vector2(1f, 2f));
-    private static readonly Graphic Wide = Make("WideLeanToSnow", new Vector2(2f, 2f));
+    private static readonly Dictionary<ThingDef, (Graphic light, Graphic heavy)> ByDef = Build();
 
-    public static Graphic For(ThingDef def) => def.size.x >= 2 ? Wide : Narrow;
+    public static Graphic For(ThingDef def, CompLeanTo.SnowLevel level)
+    {
+        if (!ByDef.TryGetValue(def, out var pair)) return null;
+        return level == CompLeanTo.SnowLevel.Heavy ? pair.heavy : pair.light;
+    }
+
+    private static Dictionary<ThingDef, (Graphic, Graphic)> Build()
+    {
+        var map = new Dictionary<ThingDef, (Graphic, Graphic)>();
+        foreach (var def in DefDatabase<ThingDef>.AllDefs)
+        {
+            if (def.graphicData?.texPath == null || !def.comps.Any(c => c is CompProperties_LeanTo)) continue;
+            // The building's own texture name is the tier and size: ".../WideBrushLeanTo" gives WideBrushLeanToSnow_Light.
+            string stem = def.graphicData.texPath.Substring(def.graphicData.texPath.LastIndexOf('/') + 1);
+            var size = new Vector2(def.size.x, def.size.z);
+            map[def] = (Make(stem + "Snow_Light", size), Make(stem + "Snow_Heavy", size));
+        }
+        return map;
+    }
 
     private static Graphic Make(string name, Vector2 drawSize) => new GraphicData
     {

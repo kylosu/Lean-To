@@ -9,18 +9,23 @@ using Verse;
 namespace LeanTo.DevTests;
 
 /// <summary>
-/// Ticket 14: the snow overlay. Reads the map mesh itself (the overlay's quads in each section's layers), so a case passes only when
-/// the overlay is really printed, not when the comp merely says it should be.
+/// Tickets 14 and 15: the snow overlay and its two levels. Reads the map mesh itself (the overlay quads in each section's layers and
+/// the texture each quad uses), so a case passes only when the right overlay is really printed, not when the comp merely says so.
+/// Light snow is from depth 0.4, heavy from 0.75 (vanilla's thick-snow boundary).
 /// </summary>
 public sealed class SnowBatch : LeanToBatch
 {
     private const string P = "leanto.snow.";
-    private const string Shows = P + "shows-all-tiers-sizes-rotations", Threshold = P + "threshold", Clears = P + "clears-within-rare-tick",
-        OnSpawn = P + "recomputed-on-spawn", Perf = P + "perf-rare-tick", Capture = P + "captures";
+    private const string Light = P + "light-all-tiers-sizes-rotations", Heavy = P + "heavy-all-tiers-sizes-rotations",
+        Regresses = P + "regresses-heavy-light-none", Threshold = P + "thresholds", OnSpawn = P + "recomputed-on-spawn",
+        Perf = P + "perf-rare-tick", Capture = P + "captures";
     private const double PerfBudgetMs = 0.5;   // one rare tick of all 100 lean-tos; each ticks once per 250 ticks, so this is under 0.002 ms/tick
 
     private static readonly string[] Small = { "LeanTo_BrushLeanTo", "LeanTo_LeanTo", "LeanTo_LogLeanTo" };
     private static readonly string[] Large = { "LeanTo_WideBrushLeanTo", "LeanTo_WideLeanTo", "LeanTo_WideLogLeanTo" };
+    // The overlay texture stem of each def is its own texture's name plus "Snow_<Level>": one set per tier and size.
+    private static readonly string[] SmallTex = { "BrushLeanTo", "LeanTo", "LogLeanTo" };
+    private static readonly string[] LargeTex = { "WideBrushLeanTo", "WideLeanTo", "WideLogLeanTo" };
     private static readonly Rot4[] Rots = { Rot4.North, Rot4.East, Rot4.South, Rot4.West };
 
     public override string Id => "leanto-snow";
@@ -29,28 +34,59 @@ public sealed class SnowBatch : LeanToBatch
 
     public override IReadOnlyList<PlannedCase> Plan => new[]
     {
-        new PlannedCase(Shows, Levels.Mechanical, "with snow depth 1 on their cells, all six defs in all four rotations flag snowy within a rare tick and print one overlay quad each"),
-        new PlannedCase(Capture, Levels.Evidence, "one capture of all six defs in four rotations on snow, and one after the snow melts"),
-        new PlannedCase(Threshold, Levels.Mechanical, "depth 0.39 on every cell shows nothing; 0.4 on one cell of the lean-to alone shows the overlay"),
-        new PlannedCase(Clears, Levels.Mechanical, "snow set back to 0 clears the overlay within a rare tick"),
-        new PlannedCase(OnSpawn, Levels.Mechanical, "a lean-to spawned on snow already flags snowy and prints the overlay, with no rare tick needed"),
+        new PlannedCase(Light, Levels.Mechanical, "with snow depth 0.5 on their cells, all six defs in all four rotations flag light snow within a rare tick and print one light overlay quad each, from that def's own textures"),
+        new PlannedCase(Heavy, Levels.Mechanical, "with snow depth 1 they flag heavy snow and print the heavy overlay instead, from that def's own textures"),
+        new PlannedCase(Regresses, Levels.Mechanical, "from heavy, depth 0.5 returns to the light overlay and depth 0 clears it, each within a rare tick"),
+        new PlannedCase(Capture, Levels.Evidence, "one capture of all six defs in four rotations on snow, light and heavy mixed so each tier and size shows both, and one after the snow melts"),
+        new PlannedCase(Threshold, Levels.Mechanical, "0.39 on every cell shows nothing; 0.4 on one cell alone shows light; 0.74 on every cell is still light; 0.75 on one cell alone shows heavy"),
+        new PlannedCase(OnSpawn, Levels.Mechanical, "a lean-to spawned on deep snow already flags heavy and prints the heavy overlay, with no rare tick needed"),
         new PlannedCase(Perf, Levels.Mechanical, $"the rare tick of 100 lean-tos, half on snow, takes under {PerfBudgetMs} ms for the lot"),
     };
 
     // ---- the map mesh ----------------------------------------------------------------------------------------------------
     private static bool IsOverlay(Material m) => m != null && m.mainTexture != null && m.mainTexture.name.Contains("LeanToSnow");
 
-    // Overlay quads in the sections touching `rect`; four vertices each.
-    private static int OverlayQuads(Map map, CellRect rect)
+    // Overlay quads (four vertices each) per texture name, in the sections touching `rect`.
+    private static Dictionary<string, int> OverlayTextures(Map map, CellRect rect)
     {
         var sections = Traverse.Create(map.mapDrawer).Field("sections").GetValue<Section[,]>();
-        int verts = 0;
+        var verts = new Dictionary<string, int>();
         foreach (var section in sections.Cast<Section>().Where(s => s.CellRect.Overlaps(rect)))
             foreach (var layer in Traverse.Create(section).Field("layers").GetValue<List<SectionLayer>>())
                 foreach (var sub in layer.subMeshes)
-                    if (!sub.disabled && IsOverlay(sub.material)) verts += sub.verts.Count;
-        return verts / 4;
+                    if (!sub.disabled && sub.verts.Count > 0 && IsOverlay(sub.material))
+                        verts[sub.material.mainTexture.name] = verts.GetValueOrDefault(sub.material.mainTexture.name) + sub.verts.Count;
+        return verts.ToDictionary(kv => kv.Key, kv => kv.Value / 4);
     }
+
+    private static int OverlayQuads(Map map, CellRect rect) => OverlayTextures(map, rect).Values.Sum();
+
+    private static string View(Rot4 rot) => rot == Rot4.North ? "north" : rot == Rot4.South ? "south" : "east";
+
+    private static string TexName(string tex, string level, Rot4 rot) => $"{tex}Snow_{level}_{View(rot)}";
+
+    private static string DefTex(string defName)
+    {
+        int i = System.Array.IndexOf(Small, defName);
+        return i >= 0 ? SmallTex[i] : LargeTex[System.Array.IndexOf(Large, defName)];
+    }
+
+    // The textures all the given lean-tos should use at `level`, with how many quads each should print (west shares east's).
+    private static Dictionary<string, int> Expected(IEnumerable<(string def, Rot4 rot, string level)> items)
+    {
+        var d = new Dictionary<string, int>();
+        foreach (var (def, rot, level) in items)
+        {
+            var n = TexName(DefTex(def), level, rot);
+            d[n] = d.GetValueOrDefault(n) + 1;
+        }
+        return d;
+    }
+
+    private static bool Same(Dictionary<string, int> a, Dictionary<string, int> b) =>
+        a.Count == b.Count && a.All(kv => b.TryGetValue(kv.Key, out var v) && v == kv.Value);
+
+    private static string Show(Dictionary<string, int> d) => string.Join(", ", d.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}x{kv.Value}"));
 
     private static void SetDepth(Map map, CellRect rect, float depth)
     {
@@ -92,20 +128,49 @@ public sealed class SnowBatch : LeanToBatch
             map.mapDrawer.RegenerateEverythingNow();
             yield return Wait.Frames(2);
 
-            // ---- shows -------------------------------------------------------------------------------------------------------
-            var c = ctx.Begin(Shows);
-            c.Step(OverlayQuads(map, whole) == 0 && comps.All(k => !k.Snowy), "no snow first: no overlay and nothing flagged snowy");
-            foreach (var a in all) SetDepth(map, a.rect, 1f);
+            var items = all.Select(a => (def: a.t.def.defName, rot: a.t.Rotation)).ToList();
+            Dictionary<string, int> Want(string level) => Expected(items.Select(i => (i.def, i.rot, level)));
+            bool AllAt(CompLeanTo.SnowLevel level) => comps.All(k => k.Level == level);
+
+            // ---- light ---------------------------------------------------------------------------------------------------------
+            var c = ctx.Begin(Light);
+            c.Step(OverlayQuads(map, whole) == 0 && AllAt(CompLeanTo.SnowLevel.None), "no snow first: no overlay and nothing flagged");
+            foreach (var a in all) SetDepth(map, a.rect, 0.5f);
             foreach (var w in Settle(map)) yield return w;
-            int quads = OverlayQuads(map, whole);
-            c.Observe("snowy", $"{comps.Count(k => k.Snowy)} of {comps.Count}").Observe("overlayQuads", quads);
-            c.Expect("snowy", "24 of 24").Expect("overlayQuads", "24");
-            c.Step(comps.All(k => k.Snowy), "all 24 lean-tos flag snowy");
-            c.Step(quads == all.Count, "the map mesh holds one overlay quad per lean-to");
+            var got = OverlayTextures(map, whole);
+            c.Observe("levels", string.Join(", ", comps.GroupBy(k => k.Level).Select(g => $"{g.Key} {g.Count()}"))).Observe("textures", Show(got));
+            c.Expect("overlayQuads", "24");
+            c.Observe("overlayQuads", got.Values.Sum());
+            c.Step(AllAt(CompLeanTo.SnowLevel.Light), "all 24 lean-tos flag light snow at depth 0.5");
+            c.Step(Same(got, Want("Light")), "the map mesh holds one light overlay quad per lean-to, each from its own tier's and size's texture");
             c.Conclude();
 
-            // ---- captures: snowy, then melted -------------------------------------------------------------------------------------
+            // ---- heavy ---------------------------------------------------------------------------------------------------------
+            var hv = ctx.Begin(Heavy);
+            foreach (var a in all) SetDepth(map, a.rect, 1f);
+            foreach (var w in Settle(map)) yield return w;
+            got = OverlayTextures(map, whole);
+            hv.Observe("levels", string.Join(", ", comps.GroupBy(k => k.Level).Select(g => $"{g.Key} {g.Count()}"))).Observe("textures", Show(got));
+            hv.Observe("overlayQuads", got.Values.Sum()).Expect("overlayQuads", "24");
+            hv.Step(AllAt(CompLeanTo.SnowLevel.Heavy), "all 24 lean-tos flag heavy snow at depth 1");
+            hv.Step(Same(got, Want("Heavy")), "the map mesh holds one heavy overlay quad per lean-to, each from its own tier's and size's texture, and no light one");
+            hv.Conclude();
+
+            // ---- captures: light and heavy mixed, then melted ----------------------------------------------------------------------
             var cap = ctx.Begin(Capture);
+            // A checkerboard over tiers and rotations, so every tier and size shows both levels and every view shows both.
+            var mixed = new List<(string def, Rot4 rot, string level)>();
+            for (int i = 0; i < all.Count; i++)
+            {
+                var (lt, lrect) = all[i];
+                int tier = System.Array.IndexOf(lt.def.size.x >= 2 ? Large : Small, lt.def.defName), r = System.Array.IndexOf(Rots, lt.Rotation);
+                bool heavy = (tier + r) % 2 == 1;
+                SetDepth(map, lrect, heavy ? 1f : 0.5f);
+                mixed.Add((lt.def.defName, lt.Rotation, heavy ? "Heavy" : "Light"));
+            }
+            foreach (var w in Settle(map)) yield return w;
+            cap.Observe("mixedTextures", Show(OverlayTextures(map, whole)));
+            cap.Step(Same(OverlayTextures(map, whole), Expected(mixed)), "mixed depths print the matching light or heavy overlay on each of the 24");
             var hider = new Harmony("kylemhb.leanto.devtests.snow");
             hider.Patch(AccessTools.Method(typeof(UIRoot_Play), nameof(UIRoot_Play.UIRootOnGUI)), prefix: new HarmonyMethod(typeof(ShowcaseBatch), nameof(ShowcaseBatch.SkipUi)));
             var config = Traverse.Create(Find.CameraDriver).Field("config").GetValue<CameraMapConfig>();
@@ -117,7 +182,7 @@ public sealed class SnowBatch : LeanToBatch
             yield return Wait.Frames(6);
             try
             {
-                foreach (var w in ShowcaseBatch.Shoot(ctx, "snow-on", whole.CenterVector3, written, 10f)) yield return w;
+                foreach (var w in ShowcaseBatch.Shoot(ctx, "snow-levels", whole.CenterVector3, written, 10f)) yield return w;
                 foreach (var a in all) SetDepth(map, a.rect, 0f);
                 foreach (var w in Settle(map)) yield return w;
                 int after = OverlayQuads(map, whole);
@@ -135,29 +200,48 @@ public sealed class SnowBatch : LeanToBatch
             cap.Step(written.Count == 2, $"{written.Count} of 2 captures were written");
             cap.Conclude();
 
-            // ---- threshold: one wood lean-to alone ---------------------------------------------------------------------------------
+            // ---- thresholds: one wood lean-to alone ------------------------------------------------------------------------------
             var th = ctx.Begin(Threshold);
             var test = all.First(a => a.t.def.defName == "LeanTo_LeanTo" && a.t.Rotation == Rot4.South);
             var testComp = test.t.TryGetComp<CompLeanTo>();
+            string Only(string level) => $"{DefTex("LeanTo_LeanTo")}Snow_{level}_south";
+            bool Shows(CompLeanTo.SnowLevel level, string tex) =>
+                testComp.Level == level && OverlayTextures(map, test.rect) is { } d && d.Count == 1 && d.GetValueOrDefault(tex) == 1;
             SetDepth(map, test.rect, 0.39f);
             foreach (var w in Settle(map)) yield return w;
-            th.Step(!testComp.Snowy && OverlayQuads(map, test.rect) == 0, "0.39 on every cell: no overlay");
+            th.Step(testComp.Level == CompLeanTo.SnowLevel.None && OverlayQuads(map, test.rect) == 0, "0.39 on every cell: no overlay");
             map.snowGrid.SetDepth(test.rect.Cells.Last(), 0.4f);
             foreach (var w in Settle(map)) yield return w;
-            th.Observe("depths", string.Join(", ", test.rect.Cells.Select(k => map.snowGrid.GetDepth(k).ToString("0.00"))));
-            th.Step(testComp.Snowy && OverlayQuads(map, test.rect) == 1, "0.4 on one cell alone: the overlay shows");
+            th.Observe("depthsAt0.4", string.Join(", ", test.rect.Cells.Select(k => map.snowGrid.GetDepth(k).ToString("0.00"))));
+            th.Step(Shows(CompLeanTo.SnowLevel.Light, Only("Light")), "0.4 on one cell alone: the light overlay shows");
+            SetDepth(map, test.rect, 0.74f);
+            foreach (var w in Settle(map)) yield return w;
+            th.Step(Shows(CompLeanTo.SnowLevel.Light, Only("Light")), "0.74 on every cell: still the light overlay");
+            map.snowGrid.SetDepth(test.rect.Cells.Last(), 0.75f);
+            foreach (var w in Settle(map)) yield return w;
+            th.Observe("depthsAt0.75", string.Join(", ", test.rect.Cells.Select(k => map.snowGrid.GetDepth(k).ToString("0.00"))));
+            th.Step(Shows(CompLeanTo.SnowLevel.Heavy, Only("Heavy")), "0.75 on one cell alone: the heavy overlay shows");
             th.Conclude();
 
-            // ---- clears --------------------------------------------------------------------------------------------------------
-            var cl = ctx.Begin(Clears);
+            // ---- regresses: heavy -> light -> none ------------------------------------------------------------------------------------
+            var rg = ctx.Begin(Regresses);
             SetDepth(map, test.rect, 1f);
             foreach (var w in Settle(map)) yield return w;
-            cl.Step(testComp.Snowy && OverlayQuads(map, test.rect) == 1, "snow depth 1: the overlay shows");
+            rg.Step(Shows(CompLeanTo.SnowLevel.Heavy, Only("Heavy")), "depth 1: the heavy overlay shows");
+            SetDepth(map, test.rect, 0.5f);
+            foreach (var w in Settle(map)) yield return w;
+            rg.Observe("afterHalfMelt", $"{testComp.Level} {Show(OverlayTextures(map, test.rect))}");
+            rg.Step(Shows(CompLeanTo.SnowLevel.Light, Only("Light")), "melted to 0.5: back to the light overlay, within a rare tick");
             SetDepth(map, test.rect, 0f);
             foreach (var w in Settle(map)) yield return w;
-            cl.Observe("snowy", testComp.Snowy).Observe("quads", OverlayQuads(map, test.rect));
-            cl.Step(!testComp.Snowy && OverlayQuads(map, test.rect) == 0, "snow depth 0: flag and overlay clear within a rare tick");
-            cl.Conclude();
+            rg.Observe("afterFullMelt", $"{testComp.Level} {OverlayQuads(map, test.rect)} quads");
+            rg.Step(testComp.Level == CompLeanTo.SnowLevel.None && OverlayQuads(map, test.rect) == 0, "melted to 0: level and overlay clear within a rare tick");
+            SetDepth(map, test.rect, 0.5f);
+            foreach (var w in Settle(map)) yield return w;
+            SetDepth(map, test.rect, 1f);
+            foreach (var w in Settle(map)) yield return w;
+            rg.Step(Shows(CompLeanTo.SnowLevel.Heavy, Only("Heavy")), "and snow building up again, none to light to heavy, returns to the heavy overlay");
+            rg.Conclude();
 
             // ---- recomputed on spawn -------------------------------------------------------------------------------------------
             var sp = ctx.Begin(OnSpawn);
@@ -170,8 +254,9 @@ public sealed class SnowBatch : LeanToBatch
             spawned.Add(fresh);
             map.mapDrawer.MapMeshDrawerUpdate_First();
             yield return Wait.Frames(2);
-            sp.Observe("snowy", fresh.TryGetComp<CompLeanTo>().Snowy).Observe("quads", OverlayQuads(map, rect));
-            sp.Step(fresh.TryGetComp<CompLeanTo>().Snowy && OverlayQuads(map, rect) == 1, "spawned on snow: flagged and printed at once");
+            var freshComp = fresh.TryGetComp<CompLeanTo>();
+            sp.Observe("level", freshComp.Level).Observe("textures", Show(OverlayTextures(map, rect)));
+            sp.Step(freshComp.Level == CompLeanTo.SnowLevel.Heavy && OverlayTextures(map, rect).GetValueOrDefault(Only("Heavy")) == 1, "spawned on deep snow: flagged heavy and printed at once");
             fresh.Destroy();
             spawned.Clear();
             SetDepth(map, rect, 0f);
