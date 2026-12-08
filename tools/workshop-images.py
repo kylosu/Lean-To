@@ -6,7 +6,7 @@ Usage:
 Run `python tools/leanto_test.py run leanto-workshop leanto-showcase --seed 1` first; both write their captures to the runner's
 evidence folder, the default captures_dir. The images are drawn at twice Steam's 636 px description column:
 - before-after.png: the same sleeper on a bedroll in the snow at night, without and with a lean-to.
-- tiers.png: brush, wood and log lean-tos over sleepers, each with its cost, work, insulation and hit points from Defs/.
+- tiers.png: brush, wood and log lean-tos over sleepers, each with its insulation from Defs/.
 - snow.png: a lean-to under light snow and one under heavy snow.
 - insulation.png: a sleeper's info card at the comfortable minimum temperature, showing the lean-to's line.
 """
@@ -99,7 +99,7 @@ def tiers():
     names = [("BrushLeanTo", "BRUSH"), ("LeanTo", "WOOD"), ("LogLeanTo", "LOG")]
     centres = [448, 1280, 2112]
     pics = [crop("workshop-tiers", (cx - 330, 420, cx + 330, 1196)) for cx in centres]
-    gap, head, foot = 16, 96, 300
+    gap, head, foot = 16, 96, 96
     top = panels(pics, [t for _, t in names], gap, head)
     im = Image.new("RGBA", (top.width, top.height + foot), BG)
     im.alpha_composite(top, (0, 0))
@@ -107,7 +107,7 @@ def tiers():
     for i, ((key, title), p) in enumerate(zip(names, pics)):
         x = i * (p.width + gap)
         s = stats[key]
-        lines = [f"{s['wood']} WOOD", f"{s['work']} WORK", f"{s['ins']}C INSULATION", f"{s['hp']} HIT POINTS"]
+        lines = [f"{s['ins']}C INSULATION"]  # the author kept only insulation; cost and work are in the Architect menu
         for j, line in enumerate(lines):
             label(d, (x + p.width // 2, head + p.height + 44 + j * 66), line, 46)
     return fit(im)
