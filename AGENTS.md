@@ -7,7 +7,7 @@ Lean-To (packageId `kylemhb.leanto`, working title) is a RimWorld 1.7 mod that a
 ## Rules
 
 - Player-facing text goes through `Translate()` with keys starting `LeanTo_`.
-- Suppress only `ThoughtDefOf.SleptOutside`. Leave the vanilla `SleptOnGround` rule alone (no bed, or a bed with no build cost).
+- Suppress only `ThoughtDefOf.SleptOutside`, plus `SleptInCold` when the temperature is within the lean-to's warmth of the pawn's cold threshold. Leave the vanilla `SleptOnGround` rule alone (no bed, or a bed with no build cost).
 
 ## Layout
 
