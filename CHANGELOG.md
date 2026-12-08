@@ -6,9 +6,10 @@
 
 ### Added
 
-- Added the lean-to and wide lean-to, wooden shelters built over a 1x2 or 2x2 bed, a sleeping spot or bare ground. They cost 25 and 40 wood and need no research.
+- Added brush, plain and log lean-tos, wooden shelters built over a 1x2 or 2x2 bed, a sleeping spot or bare ground. Each comes in a single and a wide size, costing 10 to 80 wood, and none needs research.
 - Added removal of "Slept outside" for any pawn asleep under a lean-to. "Slept on ground" is unchanged.
-- Added 5°C of insulation against cold and heat for a pawn asleep under a lean-to, shown in the comfortable temperature breakdowns. It delays "Slept in the cold", "Slept in the heat", hypothermia and heatstroke by the same 5°C.
+- Added insulation against cold and heat for a pawn asleep under a lean-to: 3°C under brush, 5°C under the plain lean-to and 8°C under logs, shown in the comfortable temperature breakdowns. It delays "Slept in the cold", "Slept in the heat", hypothermia and heatstroke by the same amount.
+- Added snow that settles on lean-to roofs as it builds up on the ground and melts off again.
 - Added a lengthways sleeping pose for people asleep on bare ground under a lean-to, so the roof covers them as it does a bed's sleeper.
 - Added placement messages for a partly covered bed, a blocking building, a second lean-to and a wrong rotation.
 - Added Simplified Chinese and Russian translations.

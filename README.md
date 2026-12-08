@@ -4,11 +4,12 @@ A RimWorld 1.7 mod that adds a cheap wooden lean-to you build over a bed or slee
 
 ## Features
 
-- Two buildings in Architect > Furniture, right after the sleeping spots: a lean-to for 1x2 beds and a wide lean-to for 2x2 beds. Each is a thatch slope on poles along one long side of the bed, drawn above the sleeper.
+- Three tiers in Architect > Furniture, right after the sleeping spots: brush, plain and log lean-tos, each in a single size for 1x2 beds and a wide size for 2x2 beds. Each is a sloped roof on poles along one long side of the bed, drawn above the sleeper.
 - A pawn asleep on a covered cell does not get "Slept outside". This holds in a bed, on a sleeping spot or on bare ground.
-- The same pawn handles 5°C more cold and heat while asleep. The lean-to lowers its minimum comfortable temperature by 5°C and raises its maximum by 5°C, which also delays hypothermia and heatstroke. "Slept in the cold" and "Slept in the heat" only appear when the night was more than 5°C past the pawn's normal comfort.
+- The same pawn handles more cold and heat while asleep: 3°C under brush, 5°C under the plain lean-to and 8°C under logs. The lean-to lowers its minimum comfortable temperature and raises its maximum by that amount, which also delays hypothermia and heatstroke. "Slept in the cold" and "Slept in the heat" only appear when the night was further than that past the pawn's normal comfort.
 - "Slept on ground" is untouched. A sleeping spot still gives it.
-- 25 wood for the lean-to, 40 for the wide one. No research and no construction skill needed.
+- Brush costs 10 wood (15 wide), the plain lean-to 25 (40) and logs 50 (80). No research needed.
+- Snow settles on the roof as it builds up on the ground and melts off again.
 - The lean-to does not change rooms, roofs, the Outdoors need, rain or light.
 
 ## Using it

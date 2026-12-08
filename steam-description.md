@@ -1,4 +1,3 @@
-
 [img]https://raw.githubusercontent.com/kylosu/Lean-To/refs/heads/main/docs/images/workshop/before-after.png[/img]
 
 It removes the slept outside debuff and gives insulation based on tier. Thats it. And I suppose it looks cool.
