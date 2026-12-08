@@ -42,7 +42,7 @@ def slope_lengthways(layer, xg, xe, top, bot, lift):
         cy = top - lift + (i + 0.5) * (bot - top) / n
         rd.ellipse([xe - 3 * S, cy - 5.5 * S, xe + 2.6 * S, cy + 5.5 * S], fill=255)
     # Ground shadow to the right of the eave and under the near end.
-    sw = min(11 * S, W - xe - S)  # keep the shadow inside the sprite so it doesn't stop at a hard cell edge
+    sw = max(S, min(11 * S, W - xe - S))  # keep the shadow inside the sprite so it doesn't stop at a hard cell edge
     sh = poly_mask((W, H), [(xe - 2 * S, top + 2 * S), (xe + sw, top + 6 * S), (xe + sw, bot + 8 * S), (xg + 6 * S, bot + 8 * S), (xg + 4 * S, bot)], blur=3 * S)
     shadow = Image.new("RGBA", (W, H), (20, 14, 8, 0))
     shadow.putalpha(sh.point(lambda v: v * 90 // 255))
@@ -95,10 +95,12 @@ def slope_lengthways(layer, xg, xe, top, bot, lift):
 def south(w):
     W, H = w * S, 128 * S
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    xg, xe = 2 * S, (w - 10) * S  # full width: the eave and its forks sit just inside the far side
+    # The roof fills the footprint: ground edge on the near side, eave and forks just inside the far side, the slab end at the
+    # bottom edge. The near pole stands far enough up that its foot stays on the sprite.
+    xg, xe = 1 * S, (w - 5) * S
     lift = 3 * S
-    top, bot = 6 * S, 112 * S
-    ys = [top - lift + 7 * S, bot - lift - 3 * S] + ([(top + bot) / 2 - lift] if w > 64 else [])
+    top, bot = 4 * S, 119 * S
+    ys = [top - lift + 7 * S, H - (EAVE_H + POLE_DROP + 2) * S] + ([(top + bot) / 2 - lift] if w > 64 else [])
     for y in ys:
         pole(im, (xe + 1 * S, y), (xe + 1 * S, y + (EAVE_H + POLE_DROP) * S), POLE_W)
     slope_lengthways(im, xg, xe, top, bot, lift)
@@ -112,8 +114,8 @@ def east(w_long, h_cells_px):
     W, H = w_long * S, h_cells_px * S
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ye = (h_cells_px - EAVE_H - POLE_DROP - 2) * S  # full width: the poles stand on the bed's near edge
-    x0, x1 = 10 * S, (w_long - 10) * S
-    xs = [x0 / S + 7, x1 / S - 7] + ([w_long / 2] if h_cells_px > 64 else [])
+    x0, x1 = 2 * S, (w_long - 2) * S  # the roof fills the footprint's length
+    xs = [x0 / S + 5, x1 / S - 5] + ([w_long / 2] if h_cells_px > 64 else [])
     for x in xs:
         pole(im, (x * S, ye), (x * S, ye + (EAVE_H + POLE_DROP) * S), POLE_W)
     roof(im, x0, x1, 2 * S, ye, 3, EAVE_H * S)

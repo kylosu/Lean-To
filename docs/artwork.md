@@ -8,7 +8,7 @@ Follows `E:/Coding/Templates/Steam/rimworld/rimworld-art-guide.md`. The object c
 
 ## Design F: lengthways thatch slope, full width (approved)
 
-One thatch slope runs the length of the bed. It rests on the ground along one long side and is raised on forked poles along an eave over the bed. It covers the bed's full width and hides the sleeper; the game's name label and sleep Zzz still draw over it, so an occupied lean-to reads as occupied without extra drawing. Depth comes from the shadow falling toward the camera, a thick near end and the poles along the eave.
+One thatch slope runs the length of the bed. It rests on the ground along one long side and is raised on forked poles along an eave over the bed. It fills the footprint edge to edge and hides the sleeper; the game's name label and sleep Zzz still draw over it, so an occupied lean-to reads as occupied without extra drawing. Depth comes from the shadow falling toward the camera, a thick near end and the poles along the eave.
 - **South and north:** the slope lies along the left side. The north view uses the same drawing as south.
 - **East:** the slope lies along the far side, and the eave faces the camera.
 - **West:** the game mirrors east, and the design has no handed detail.
@@ -23,14 +23,14 @@ Approved textures (SHA-256, first 16 hex digits):
 
 | Texture | Hash |
 | --- | --- |
-| `LeanTo_south.png` | `72D3FC80812B59EA` |
-| `LeanTo_north.png` | `72D3FC80812B59EA` |
-| `LeanTo_east.png` | `85804ADFAB2D8774` |
-| `WideLeanTo_south.png` | `98837248C9B60510` |
-| `WideLeanTo_north.png` | `98837248C9B60510` |
-| `WideLeanTo_east.png` | `188C55593D2A1C6E` |
+| `LeanTo_south.png` | `C77C78EE2E9C6C71` |
+| `LeanTo_north.png` | `C77C78EE2E9C6C71` |
+| `LeanTo_east.png` | `B26841879A7D8F62` |
+| `WideLeanTo_south.png` | `744A902C608E34D6` |
+| `WideLeanTo_north.png` | `744A902C608E34D6` |
+| `WideLeanTo_east.png` | `5F325DFF75FA9399` |
 
-In-game check: run `20261208-073548-leanto-draworder-s1-590d0493` (batch `leanto-draworder`) shows every view over the sleeping spot, bedroll and wooden bed and their doubles, in all four rotations.
+In-game check: run `20261208-074133-leanto-draworder-s1-cbb3011d` (batch `leanto-draworder`) shows every view over the sleeping spot, bedroll and wooden bed and their doubles, in all four rotations.
 
 ## Selection and approval
 
@@ -40,6 +40,7 @@ In-game check: run `20261208-073548-leanto-draworder-s1-590d0493` (batch `leanto
 | 2026-12-07 | Lean-to, design F (lengthways slope) | Selected over D after the author asked for a lengthways roof | "maybe it should be lengthways not sideways", then "Lengthways F" |
 | 2026-12-08 | All six textures, design F at half width | Approved after the in-game review sheet, then superseded | "Approve F" |
 | 2026-12-08 | Design F widened to the full bed | Chosen after the half-width roof read as too small; the name label and Zzz show the sleeper | "full size, but how do we still show there is a pawn in it?", then "maybe we just draw the pawns name at the top and have the zzz visible over top?" |
-| 2026-12-08 | All six textures, full-width design F, hashes above | Approved after the in-game review sheet | "Approve full width" |
+| 2026-12-08 | All six textures, full-width design F | Approved after the in-game review sheet, then stretched at the author's request | "Approve full width" |
+| 2026-12-08 | All six textures, design F filling the footprint, hashes above | Stretched to the footprint edges after the author marked the expected extent on the preview | "I'd expect the lean to to cover more of the sleeping spot like this" |
 
 Design D's recipe stays in `artwork/lean-to/draw_views.py` for reference.
