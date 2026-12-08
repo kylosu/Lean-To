@@ -1,0 +1,12 @@
+{
+ "DefInjected:ThingDef:LeanTo_LeanTo.description": "A shelter of poles and a wooden roof, built over a bed or a sleeping spot. Anyone asleep under it doesn't feel like they slept outside.",
+ "DefInjected:ThingDef:LeanTo_LeanTo.label": "lean-to",
+ "DefInjected:ThingDef:LeanTo_WideLeanTo.description": "A wider shelter of poles and a wooden roof, built over a double bed or a double sleeping spot. Anyone asleep under it doesn't feel like they slept outside.",
+ "DefInjected:ThingDef:LeanTo_WideLeanTo.label": "wide lean-to",
+ "Keyed:LeanTo_InspectLine": "Sleepers under it don't feel outside and are {0} warmer.",
+ "Keyed:LeanTo_PlaceBlockedByBuilding": "Blocked by {0}.",
+ "Keyed:LeanTo_PlaceOverLeanTo": "There is already a lean-to here.",
+ "Keyed:LeanTo_PlacePartialBed": "A lean-to has to cover a whole bed. This one would cover only part of it.",
+ "Keyed:LeanTo_PlaceWrongRotation": "Turn the lean-to to face the same way as the bed.",
+ "Keyed:LeanTo_StatLine": "Sleeping under a lean-to: {0}"
+}
