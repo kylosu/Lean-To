@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-STILL = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "work" / "campfire" / "campfire.png"
+STILL = Path(sys.argv[1]) if __name__ == "__main__" and len(sys.argv) > 1 else ROOT / "work" / "campfire" / "campfire.png"
 OUT = ROOT / "About" / "Preview.png"
 TILE = ROOT / "work" / "preview-tile.png"
 FONT = Path("E:/Coding/Rimworld/Configurable Quality/artifacts/steam-page-mockup/RimWordFont.ttf")
@@ -34,8 +34,8 @@ def font(size):
     return ImageFont.truetype(str(FONT), size)
 
 
-def scene():
-    img = Image.open(STILL).convert("RGBA").crop(SCENE_BOX).resize((W, H), Image.LANCZOS)
+def shaded(img):
+    """The bottom band darkened for the title."""
     shade = Image.new("L", (W, H), 0)
     d = ImageDraw.Draw(shade)
     start = int(H * SHADE_FROM)
@@ -44,6 +44,12 @@ def scene():
     dark = Image.new("RGBA", (W, H), INK)
     dark.putalpha(shade)
     img.alpha_composite(dark)
+    return img
+
+
+def titled(img):
+    lettering(img, (44, 590), TITLE, TITLE_SIZE, CREAM)
+    lettering(img, (50, 680), SUBTITLE, SUBTITLE_SIZE, GOLD, stroke=9)
     return img
 
 
@@ -57,10 +63,8 @@ def lettering(img, xy, text, size, fill, stroke=STROKE):
 
 
 def main():
-    img = scene()
-    lettering(img, (44, 590), TITLE, TITLE_SIZE, CREAM)
-    lettering(img, (50, 680), SUBTITLE, SUBTITLE_SIZE, GOLD, stroke=9)
-    img = img.convert("RGB")
+    img = Image.open(STILL).convert("RGBA").crop(SCENE_BOX).resize((W, H), Image.LANCZOS)
+    img = titled(shaded(img)).convert("RGB")
     img.save(OUT, optimize=True)
     if OUT.stat().st_size > LIMIT:
         img.quantize(256, method=Image.Quantize.MEDIANCUT).save(OUT, optimize=True)

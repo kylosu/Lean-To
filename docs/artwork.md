@@ -46,5 +46,6 @@ In-game check: run `20261208-074133-leanto-draworder-s1-cbb3011d` (batch `leanto
 | 2026-12-08 | Workshop preview `About/Preview.png` (`317F4BDB29B9B822`), built by `tools/workshop-preview.py` | Approved; styled after Better Looking Overlays' preview at the author's request | "Approve preview" |
 | 2026-12-08 | North views mirrored from south | Made for the campfire scene the author asked for, with both lean-tos opening toward the fire | "with the inside of the leanto facing the fire" |
 | 2026-12-08 | Workshop preview rebuilt from the campfire scene (`leanto-campfire`), full frame with the title and subtitle, no sunburst | Candidate, awaiting approval | "I think that should be the preview as well", then "maybe we make the preview this image with the current text? remove the sunburst?" |
+| 2026-12-08 | Animated Workshop preview `docs/images/workshop/preview.gif` (`tools/workshop-preview-gif.py`): the PNG preview with only the flame moving, a 0.93 s seamless loop, 787 KB | Candidate, awaiting approval | "what if we just have a very short loop of the flame animation, like 1s that loops perfectly?" |
 
 Design D's recipe stays in `artwork/lean-to/draw_views.py` for reference.

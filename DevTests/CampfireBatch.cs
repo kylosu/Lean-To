@@ -172,16 +172,16 @@ public sealed class CampfireBatch : LeanToBatch
             map.mapDrawer.RegenerateEverythingNow();
             yield return Wait.Frames(10);
 
-            var centre = fire.ToVector3Shifted() + new UnityEngine.Vector3(0f, 0f, 0.5f);
             var written = new List<string>();
-            // The still frames the camp high, so the preview's title has open ground below it; the clip stays centred.
+            // The still and the clip frame the camp high, so the preview title has open ground below it, and the animated preview
+            // can take its flame frames from the clip pixel for pixel.
             var stillCentre = fire.ToVector3Shifted() + new UnityEngine.Vector3(0f, 0f, -1.0f);
             foreach (var w in ShowcaseBatch.Shoot(ctx, "campfire", stillCentre, written, StillSize)) yield return w;
             c.Observe("still", string.Join(", ", written.Select(Path.GetFileName)));
 
             if (RunRecording.Enabled)
             {
-                foreach (var w in ShowcaseBatch.Frame(centre, CameraSize)) yield return w;
+                foreach (var w in ShowcaseBatch.Frame(stillCentre, StillSize)) yield return w;
                 Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
                 RunRecording.Ready();
                 yield return Wait.Recorder();
@@ -189,7 +189,7 @@ public sealed class CampfireBatch : LeanToBatch
                 while (end > 0)
                 {
                     foreach (var k in keeps) k();
-                    Find.CameraDriver.SetRootPosAndSize(centre, CameraSize);
+                    Find.CameraDriver.SetRootPosAndSize(stillCentre, StillSize);
                     yield return Wait.Seconds(0.5, true);
                     end -= 0.5;
                 }
