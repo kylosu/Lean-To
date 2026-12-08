@@ -47,5 +47,7 @@ In-game check: run `20261208-074133-leanto-draworder-s1-cbb3011d` (batch `leanto
 | 2026-12-08 | North views mirrored from south | Made for the campfire scene the author asked for, with both lean-tos opening toward the fire | "with the inside of the leanto facing the fire" |
 | 2026-12-08 | Workshop preview rebuilt from the campfire scene (`leanto-campfire`), full frame with the title and subtitle, no sunburst | Approved (`DD1D5032B30E074A`); the animated version below was dropped | "I think that should be the preview as well", then "maybe we make the preview this image with the current text? remove the sunburst?", then "nah lets just use the preview we had" |
 | 2026-12-08 | Animated Workshop preview `docs/images/workshop/preview.gif` (`tools/workshop-preview-gif.py`): the PNG preview with only the flame moving, a 0.93 s seamless loop, 787 KB | Declined; the GIF and its script were removed | "what if we just have a very short loop of the flame animation, like 1s that loops perfectly?" |
+| 2026-12-08 | Brush lean-to `_south` master, candidate A (leafy boughs; `33C5493B234C0B4F`) | Selected from A, B and C, then redrawn on the wood art's poles and forks; approved | "Brush A, log Round A, however the sticks are wrong for some reason? The supports", then "Approve both" |
+| 2026-12-08 | Log lean-to `_south` master, candidate A (round logs; `1060BF06A68D4EB9`) | Selected from A, B and C, then redrawn on the wood art's poles and forks; approved | same as above |
 
 Design D's recipe stays in `artwork/lean-to/draw_views.py` for reference.
