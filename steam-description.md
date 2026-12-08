@@ -1,6 +1,6 @@
 Sleeping outside costs your colonists a mood penalty every morning. This mod lets a tribal or animal start fix that on day one, with a few logs and no walls or research.
 
-A lean-to is a thatch slope on poles that you build over a bed, a sleeping spot or bare ground. A pawn asleep under it doesn't get "Slept outside", and it sleeps 5°C warmer. "Slept on ground" is left alone, so a sleeping spot still gives it.
+A lean-to is a thatch slope on poles that you build over a bed, a sleeping spot or bare ground. A pawn asleep under it doesn't get "Slept outside", and it handles 5°C more cold and heat while it sleeps. "Slept on ground" is left alone, so a sleeping spot still gives it.
 
 [b]Mod version:[/b] 0.1.0
 [b]Game versions:[/b] RimWorld 1.7
@@ -14,7 +14,7 @@ Place one on empty ground, or exactly over a bed of the same size, facing the sa
 
 [h2]What a lean-to does while you sleep[/h2]
 
-Any pawn asleep on a covered cell gets no "Slept outside", in a bed or on the ground. Its minimum comfortable temperature drops by 5°C, so "Slept in the cold" only appears when the night was more than 5°C below its normal comfort, and hypothermia sets in 5°C later. The stat breakdown shows "Sleeping under a lean-to: -5°C" while the pawn sleeps there. Animals asleep under one get the warmth too.
+Any pawn asleep on a covered cell gets no "Slept outside", in a bed or on the ground. Its minimum comfortable temperature drops by 5°C and its maximum rises by 5°C. "Slept in the cold" or "Slept in the heat" only appears when the night was more than 5°C past its normal comfort, and hypothermia and heatstroke set in 5°C later. Both stat breakdowns show a "Sleeping under a lean-to" line while the pawn sleeps there. Animals asleep under one get the insulation too.
 
 A lean-to is not a room or a roof. It doesn't change the Outdoors need, indoor temperature, rain or light.
 

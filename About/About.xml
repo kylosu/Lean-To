@@ -17,7 +17,7 @@
   <loadAfter>
     <li>brrainz.harmony</li>
   </loadAfter>
-  <description>Adds a lean-to and a wide lean-to, wooden shelters you build over a bed, a sleeping spot or bare ground. A pawn asleep under one doesn't get "Slept outside" and is 5°C warmer while it sleeps. A sleeping spot still gives "Slept on ground".
+  <description>Adds a lean-to and a wide lean-to, wooden shelters you build over a bed, a sleeping spot or bare ground. A pawn asleep under one doesn't get "Slept outside" and handles 5°C more cold and heat while it sleeps. A sleeping spot still gives "Slept on ground".
 
 They cost 25 and 40 wood and need no research, so a tribal or animal start can build one on day one. Safe to add to an existing game.
 

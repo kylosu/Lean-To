@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 	<LeanTo_StatLine>睡在斜顶棚下：{0}</LeanTo_StatLine>
-	<LeanTo_InspectLine>睡在棚下的人不会觉得自己睡在室外，并且体感温度高 {0}。</LeanTo_InspectLine>
+	<LeanTo_InspectLine>睡在棚下的人不会觉得自己睡在室外，对寒冷和炎热的耐受也各提高 {0}。</LeanTo_InspectLine>
 	<LeanTo_PlaceOverLeanTo>这里已经有一个斜顶棚了。</LeanTo_PlaceOverLeanTo>
 	<LeanTo_PlaceBlockedByBuilding>被 {0} 挡住了。</LeanTo_PlaceBlockedByBuilding>
 	<LeanTo_PlacePartialBed>斜顶棚必须完整盖住一张床，这个只能盖住一部分。</LeanTo_PlacePartialBed>

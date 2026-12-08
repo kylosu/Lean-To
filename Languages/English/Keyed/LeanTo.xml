@@ -3,9 +3,9 @@
 
   <!-- Keys start LeanTo_. -->
 
-  <!-- Ticket 02: warmth -->
+  <!-- Ticket 02: insulation -->
   <LeanTo_StatLine>Sleeping under a lean-to: {0}</LeanTo_StatLine>
-  <LeanTo_InspectLine>Sleepers under it don't feel outside and are {0} warmer.</LeanTo_InspectLine>
+  <LeanTo_InspectLine>Sleepers under it don't feel outside, and cold and heat bother them {0} less.</LeanTo_InspectLine>
 
   <!-- Ticket 03: placement -->
   <LeanTo_PlaceOverLeanTo>There is already a lean-to here.</LeanTo_PlaceOverLeanTo>

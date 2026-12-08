@@ -10,5 +10,5 @@ namespace LeanTo;
 public class CompLeanTo : ThingComp
 {
     public override string CompInspectStringExtra() =>
-        "LeanTo_InspectLine".Translate(LeanToCover.WarmthC.ToStringTemperatureOffset("F0"));
+        "LeanTo_InspectLine".Translate(LeanToCover.InsulationC.ToStringTemperatureOffset("F0"));
 }

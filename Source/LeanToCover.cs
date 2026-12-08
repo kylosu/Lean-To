@@ -5,8 +5,8 @@ namespace LeanTo;
 
 public static class LeanToCover
 {
-    /// <summary>Degrees of warmth under cover, shared by the cold-thought postfix and the comfort stat part.</summary>
-    public static readonly float WarmthC = 5f;
+    /// <summary>Degrees of insulation under cover, against cold and heat alike, shared by the thought postfix and the comfort stat parts.</summary>
+    public static readonly float InsulationC = 5f;
 
     // Indexed by ThingDef.index. Built on first use, after defs have loaded.
     private static bool[] leanToDefs;

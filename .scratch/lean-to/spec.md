@@ -13,7 +13,7 @@ A wooden lean-to you build over a bed, a sleeping spot or bare ground. A pawn as
 ## Goals
 
 - No "Slept outside" for a pawn asleep on a covered cell, in a bed or on the ground.
-- 5°C of warmth while asleep under cover, applied to both "Slept in the cold" and hypothermia.
+- 5°C of insulation against cold and heat while asleep under cover, applied to "Slept in the cold", "Slept in the heat", hypothermia and heatstroke. (Heat added 2026-12-08 at the author's request.)
 - "Slept on ground" stays exactly as vanilla gives it.
 - Buildable on day one by any colony: fixed wood cost, no research, no construction skill.
 - Two sizes: a lean-to for 1x2 beds and a wide lean-to for 2x2 beds.
@@ -35,9 +35,9 @@ A wooden lean-to you build over a bed, a sleeping spot or bare ground. A pawn as
 3. Rotation decides which end is covered: the lean-to's head end matches a bed's head end when both face the same way. Over a bed, the lean-to must face the same way as the bed.
 4. A colonist builds it from wood: 25 for the lean-to, 40 for the wide one.
 5. Pawns sleep under it as normal. A bed can be built or moved under a standing lean-to, and the lean-to stays if the bed is removed.
-6. A pawn waking from sleep under cover has no "Slept outside". On a sleeping spot or bare ground it still gets "Slept on ground". If the night was cold, the cold thought only appears when the temperature was more than 5°C below the pawn's normal cold comfort.
-7. While asleep under cover, the pawn's Minimum comfortable temperature stat breakdown shows a "Sleeping under a lean-to: -5°C" line. It disappears when the pawn wakes.
-8. The lean-to's inspect pane says what it does: "Sleepers under it don't feel outside and are 5°C warmer."
+6. A pawn waking from sleep under cover has no "Slept outside". On a sleeping spot or bare ground it still gets "Slept on ground". If the night was cold or hot, the cold or heat thought only appears when the temperature was more than 5°C past the pawn's normal comfort.
+7. While asleep under cover, the pawn's Minimum comfortable temperature breakdown shows a "Sleeping under a lean-to: -5°C" line and its Maximum comfortable temperature breakdown a "+5°C" line. They disappear when the pawn wakes.
+8. The lean-to's inspect pane says what it does: "Sleepers under it don't feel outside, and cold and heat bother them 5°C less."
 9. It can be uninstalled and reinstalled like other furniture. It burns.
 
 ## Design and decisions
@@ -61,9 +61,9 @@ Checked 2026-12-06 in the installed RimWorld 1.7.5028 rev893 `Assembly-CSharp.dl
 - **Lookup.** Scan the cell's thing list (`map.thingGrid.ThingsListAtFast`) for a thing whose def is a lean-to (one with `CompLeanTo`, looked up in a cached per-def flag; ticket 09). It's a short list. If the perf case shows otherwise, switch to a `MapComponent` bool grid maintained on spawn and despawn.
 - **Thoughts.** A Harmony postfix on `Toils_LayDown.ApplyBedThoughts`. If the actor is covered:
   - remove `SleptOutside`;
-  - if it gained `SleptInCold` but `AmbientTemperature` is at or above the vanilla threshold minus 5°C, remove it. The postfix recomputes the threshold the same way vanilla does.
+  - if it gained `SleptInCold` but `AmbientTemperature` is at or above the vanilla cold threshold minus 5°C, remove it; likewise `SleptInHeat` at or below the heat threshold plus 5°C. The postfix recomputes the threshold the same way vanilla does.
   - Never touch `SleptOnGround`.
-- **Warmth.** `StatPart_LeanTo` on `ComfyTemperatureMin`, added by a def patch: -5°C when the pawn is spawned, asleep (`!Awake()`) and covered. `ExplanationPart` returns the translated breakdown line. Because safe-min derives from comfy-min, this delays hypothermia by the same 5°C. It applies to any pawn, so animals asleep on a covered cell get the warmth too (they have no sleep moods).
+- **Insulation.** `StatPart_LeanTo` on `ComfyTemperatureMin` (-5°C) and, with `heat` set, on `ComfyTemperatureMax` (+5°C), added by def patches, when the pawn is spawned, asleep (`!Awake()`) and covered. `ExplanationPart` returns the translated breakdown line. Because safe-min derives from comfy-min, this delays hypothermia, and heatstroke on the max side, by the same 5°C. It applies to any pawn, so animals asleep on a covered cell get the insulation too (they have no sleep moods).
 - **One constant.** The 5°C lives in one static field used by both the postfix and the StatPart.
 
 ### Buildings
@@ -157,8 +157,9 @@ Use the shared harness in `E:/Coding/Rimworld/RimWorldDevTests`, with this mod's
 - **Thoughts**: a colonist asleep outdoors on a sleeping spot, a bedroll and bare ground, each with and without a lean-to. Check `SleptOutside` and `SleptOnGround` after waking. Expected: the lean-to removes only `SleptOutside`.
 - **Cold**: set the temperature 3°C below the pawn's cold comfort. Expected: `SleptInCold` without a lean-to and none with one. At 7°C below, both get it.
 - **Hypothermia**: the stat breakdown shows -5°C only while asleep under cover. Hypothermia severity rises more slowly under cover at the same temperature.
+- **Heat**: the max breakdown shows +5°C only while asleep under cover; `SleptInHeat` at 3°C above heat comfort without a lean-to only, at 7°C above both.
 - **Placement**: over a 1x2 and a 2x2 bed in all four rotations; a bed built under a standing lean-to; partial overlap, wall and lean-to on lean-to rejected; the bed and lean-to both survive in either build order; reinstalling works.
-- **Wild pawns and animals**: no errors; animals get warmth only.
+- **Wild pawns and animals**: no errors; animals get insulation only.
 - **Perf**: `perf.*` cases timing the StatPart across many pawns, and the postfix per call, plus the harness `perf` batch. `release-check` fails without them.
 - **Save**: add the mod to an existing save, then remove it, with no errors beyond what vanilla logs for a missing building def (`tools/removal-check`; the floor is in "Compatibility").
 

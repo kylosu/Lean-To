@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 	<LeanTo_StatLine>Сон под навесом: {0}</LeanTo_StatLine>
-	<LeanTo_InspectLine>Спящим под ним не кажется, что они спали на улице, и им теплее на {0}.</LeanTo_InspectLine>
+	<LeanTo_InspectLine>Спящим под ним не кажется, что они спали на улице, а холод и жара беспокоят их на {0} меньше.</LeanTo_InspectLine>
 	<LeanTo_PlaceOverLeanTo>Здесь уже есть навес.</LeanTo_PlaceOverLeanTo>
 	<LeanTo_PlaceBlockedByBuilding>Мешает: {0}.</LeanTo_PlaceBlockedByBuilding>
 	<LeanTo_PlacePartialBed>Навес должен закрывать кровать целиком. Этот закроет только часть.</LeanTo_PlacePartialBed>
