@@ -14,6 +14,7 @@ namespace LeanTo.DevTests;
 public sealed class SavesBatch : LeanToBatch
 {
     private const string Reload = "leanto.saves.reload-keeps-lean-tos";
+    private const string NoModClass = "leanto.saves.no-mod-class";
 
     public override string Id => "leanto-saves";
     public override int RunAllOrder => 95;
@@ -22,6 +23,8 @@ public sealed class SavesBatch : LeanToBatch
     public override IReadOnlyList<PlannedCase> Plan => new[]
     {
         new PlannedCase(Reload, Levels.Mechanical, "after save and load: the lean-to over a bed and the wide lean-to over a double bed are back over their beds, and the colonists are still asleep or alive"),
+        // Ticket 09: a saved thing names its class; a class only Lean-To has can't load once the mod is removed. Vanilla classes fall back cleanly.
+        new PlannedCase(NoModClass, Levels.Mechanical, "both lean-tos are vanilla classes, so a save names no Lean-To class"),
     };
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
@@ -67,5 +70,12 @@ public sealed class SavesBatch : LeanToBatch
         c.Step(pawnA != null && pawnB != null && !pawnA.Dead && !pawnB.Dead, "both sleepers are back and alive");
         c.Step(pawnA != null && pawnB != null && LeanToCover.IsCovered(pawnA) && LeanToCover.IsCovered(pawnB), "both still count as covered");
         c.Conclude();
+
+        var n = ctx.Begin(NoModClass);
+        var leanTos = map.listerThings.AllThings.Where(t => t.def.defName.StartsWith("LeanTo_")).ToList();
+        n.Observe("classes", string.Join(", ", leanTos.Select(t => t.def.defName + "=" + t.GetType().FullName)));
+        n.Step(leanTos.Count == 2, "both lean-tos are on the map");
+        n.Step(leanTos.All(t => t.GetType().Assembly != typeof(LeanToMod).Assembly), "no lean-to is an instance of a Lean-To class");
+        n.Conclude();
     }
 }

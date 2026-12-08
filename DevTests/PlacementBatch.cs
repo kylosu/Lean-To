@@ -234,7 +234,7 @@ public sealed class PlacementBatch : LeanToBatch
             if (okB.Accepted) GenConstruct.PlaceBlueprintForBuild(leanDef, cellB, map, Rot4.South, Faction.OfPlayer, null);
 
             Building_Bed BedAt(IntVec3 cell) => cell.GetThingList(map).OfType<Building_Bed>().FirstOrDefault();
-            Building_LeanTo LeanAt(IntVec3 cell) => cell.GetThingList(map).OfType<Building_LeanTo>().FirstOrDefault();
+            Building LeanAt(IntVec3 cell) => cell.GetThingList(map).OfType<Building>().FirstOrDefault(t => t.def.defName == Lean);
 
             // What stands on the bed's cell as the lean-to goes from blueprint to frame to building, so a lost bed shows when.
             var stages = new List<string>();
@@ -358,6 +358,6 @@ public sealed class PlacementBatch : LeanToBatch
         }
     }
 
-    private static Building_LeanTo LeanAtWide(Map map, IntVec3 cell) =>
-        cell.GetThingList(map).OfType<Building_LeanTo>().FirstOrDefault(t => t.def.defName == Wide);
+    private static Building LeanAtWide(Map map, IntVec3 cell) =>
+        cell.GetThingList(map).OfType<Building>().FirstOrDefault(t => t.def.defName == Wide);
 }
