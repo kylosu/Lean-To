@@ -13,6 +13,14 @@ public static class LeanToKit
 {
     public static int Copies(Pawn p, ThoughtDef def) => p.needs.mood.thoughts.memories.Memories.Count(m => m.def == def);
 
+    // A layout area clear of the game's 10-cell no-build edge where one can be found, so real builds are never refused as too
+    // close to the map edge on a crowded test map. A fresh map has room near its centre, where the plain area lands anyway.
+    public static CellRect AreaAwayFromEdge(BatchContext ctx, int width, int height)
+    {
+        try { return Kit.Area(ctx, width + 20, height + 20).ContractedBy(10); }
+        catch (SetupException) { return Kit.Area(ctx, width, height); }
+    }
+
     public static bool Asleep(Pawn p) => p.jobs?.curDriver?.asleep == true;
 
     // A colonist who has nothing to do but sleep: no tendable conditions, a sleep-all timetable, rest at 30%.

@@ -40,7 +40,7 @@ public sealed class PlacementBatch : LeanToBatch
     {
         var map = ctx.Map;
         Kit.RemoveStartingColonists(ctx);
-        var area = Kit.Area(ctx, 24, 14);
+        var area = LeanToKit.AreaAwayFromEdge(ctx, 24, 14);
         yield return Wait.Ticks(1);
         int z = area.CenterCell.z;
         var fixture = new IntVec3(area.minX + 3, 0, z);          // placement checks are made here, one fixture at a time
