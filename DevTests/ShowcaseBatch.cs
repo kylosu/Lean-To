@@ -18,7 +18,7 @@ namespace LeanTo.DevTests;
 public sealed class ShowcaseBatch : LeanToBatch
 {
     private const string Shots = "leanto.showcase.captures";
-    private const float CameraSize = 2.3f;        // half the frame height in cells, closer than the game allows by default
+    private const float CameraSize = 3.5f;        // half the frame height in cells: the shelter with a cell of snow around it
     private const float NightHour = 18.5f;
 
     public override string Id => "leanto-showcase";
@@ -30,9 +30,15 @@ public sealed class ShowcaseBatch : LeanToBatch
         new PlannedCase(Shots, Levels.Evidence, "matched before and after captures of sleepers on snow at night, without and with a lean-to"),
     };
 
-    // Test-only: skips the whole HUD while a capture is taken, so the files hold the map alone.
+    // Test-only: skips the HUD while a capture is taken, so the files hold the map and the pawn labels alone. The labels stay
+    // because under a full-width lean-to the name label (with the sleep Zzz) is what shows someone is there.
     private static bool HideUi;
-    private static bool SkipUi() => !HideUi;
+    private static bool SkipUi()
+    {
+        if (!HideUi) return true;
+        Find.MapUI.thingOverlays.ThingOverlaysOnGUI();
+        return false;
+    }
 
     private static void SetNight(Map map)
     {

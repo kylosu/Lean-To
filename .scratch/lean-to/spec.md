@@ -86,7 +86,7 @@ Shared: `thingClass` `Building` with comp `LeanTo.CompLeanTo` (inspect line, sav
 
 Decided 2026-12-07 (ticket 04): the lean-to draws **above the sleeper**, at `PawnUnused`. Sleeping pawns draw at `LayingPawn`, so the roof covers the head end and reads as shelter.
 
-- The in-game captures showed an opaque texture at this layer hides the sleeper's head and body and any pawn standing on a lean-to cell. The art must therefore leave the sleeper's head area open or see-through: a raised roof whose underside shows the pawn, not a solid slab.
+- An opaque texture at this layer hides the sleeper and any pawn standing on a lean-to cell. Decided 2026-12-08: the roof covers the whole bed anyway, because a partial roof read as a plank beside the sleeper. The game's name label and sleep Zzz draw over the roof and show that someone is under it; the mod draws nothing extra.
 - `drawSize` stays at the footprint. Any overhang clips pawns standing beside the lean-to and the edge of neighbouring furniture.
 - The other option, below the sleeper at `BuildingOnTop`, kept every sleeper visible but read as a slab under them, not shelter.
 
@@ -98,8 +98,8 @@ Follow `E:/Coding/Templates/Steam/rimworld/rimworld-art-guide.md`. Keep the appr
 
 | Property | Lean-to |
 | --- | --- |
-| Identity | A primitive A-frame or single-slope shelter of poles with a leaf, thatch or bark roof, open at the foot end. It reads as "shelter" at normal zoom, not as a bed, a tent or a wall. |
-| Geometry | Two or three visible poles, a ridge pole and a roof surface sloping from the head end. The head end is the closed, low side. A handful of parts, no small ornament. |
+| Identity | A primitive A-frame or single-slope shelter of poles with a leaf, thatch or bark roof. It reads as "shelter" at normal zoom, not as a bed, a tent or a wall. |
+| Geometry | Two or three visible poles and one roof surface over the whole bed, resting on the ground along one long side and raised on poles along the other (design F in `docs/artwork.md`). A handful of parts, no small ornament. |
 | Materials | Fixed colour: wood poles in the vanilla wood-log hue, a roof of dried leaves or thatch. Saturation at or below 0.7 at the saturated end. No mask. |
 | Camera | Vanilla top-down three-quarter view, like the bedroll. |
 | Variants | `_north`, `_east`, `_south`. West is mirrored from east, so east has no handed detail. |
