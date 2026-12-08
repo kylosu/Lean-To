@@ -1,0 +1,23 @@
+# 13: Log lean-to art
+
+Type: build
+Status: ready-for-agent
+Blocked by: 11
+Recommended model: sonnet
+
+## What to build
+
+From the [spec](../spec.md), sections "Artwork" and "Variants and snow" > "Artwork":
+
+- `LogLeanTo_north`, `_east`, `_south` and `WideLogLeanTo_*`: split logs side by side as the roof on stout poles, bark ends visible, sturdier than wood. Keep design F's silhouette so the shared snow overlay fits, and match the approved wood art's contour, light and camera.
+- Start from the 1x2 `_south` as the master; the author selects and approves it before the other views and the wide size.
+- A review sheet with brush (if approved by then), wood and log side by side at map zoom, with a pawn asleep.
+- Record approvals in `docs/artwork.md` and replace the placeholder.
+
+## Done when
+
+- All six textures are approved by the author and recorded in `docs/artwork.md`.
+- Log reads as sturdier than wood and as the same family at map zoom.
+- The in-game look is checked once with the textures loaded.
+
+## Comments

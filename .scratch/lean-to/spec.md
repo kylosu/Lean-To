@@ -22,9 +22,9 @@ A wooden lean-to you build over a bed, a sleeping spot or bare ground. A pawn as
 ## Non-goals
 
 - A room, roof or wall. The lean-to does not change rooms, roofs, the Outdoors need, indoor temperature, rain or light.
-- Heat protection ("Slept in the heat"). Shade could be a later idea.
+- ~~Heat protection ("Slept in the heat").~~ Added 2026-12-08; see Goals.
 - 1x1 cover for cribs and animal sleeping spots.
-- Mod settings in the first release. The 5°C value is a constant in one place.
+- Mod settings in the first release. The 5°C value is a constant in one place. (From 0.2.0 each tier sets its own value on its def; see "Variants and snow".)
 - Caravan or world-map use.
 - RimWorld 1.6.
 
@@ -64,7 +64,7 @@ Checked 2026-12-06 in the installed RimWorld 1.7.5028 rev893 `Assembly-CSharp.dl
   - if it gained `SleptInCold` but `AmbientTemperature` is at or above the vanilla cold threshold minus 5°C, remove it; likewise `SleptInHeat` at or below the heat threshold plus 5°C. The postfix recomputes the threshold the same way vanilla does.
   - Never touch `SleptOnGround`.
 - **Insulation.** `StatPart_LeanTo` on `ComfyTemperatureMin` (-5°C) and, with `heat` set, on `ComfyTemperatureMax` (+5°C), added by def patches, when the pawn is spawned, asleep (`!Awake()`) and covered. `ExplanationPart` returns the translated breakdown line. Because safe-min derives from comfy-min, this delays hypothermia, and heatstroke on the max side, by the same 5°C. It applies to any pawn, so animals asleep on a covered cell get the insulation too (they have no sleep moods).
-- **One constant.** The 5°C lives in one static field used by both the postfix and the StatPart.
+- **One constant.** The 5°C lives in one static field used by both the postfix and the StatPart. From 0.2.0 this becomes a per-def value; see "Variants and snow".
 
 ### Buildings
 
@@ -130,6 +130,67 @@ Exported dimensions are multiples of four. If the draw-order check needs overhan
 ### Workshop images
 
 Preview image, gallery images and page illustrations follow `E:/Coding/Templates/Steam/workshop-page-guide.md`, after the sprites are approved. Suggested preview: a pawn asleep under a lean-to on a snowy first night, beside one sleeping in the open, with the two mood lists.
+
+## Variants and snow (0.2.0)
+
+Agreed with the author on 2026-12-08 in a grilling session. Tickets 10 to 15. Everything above still describes 0.1.0 and the wood tier.
+
+### Tiers
+
+Three tiers, each in both sizes: **brush** (boughs and brush over poles), **wood** (the 0.1.0 lean-to) and **log** (split logs). They are a step up over a colony's first weeks: brush on day one, logs once wood is plentiful.
+
+| Tier | defName 1x2 / 2x2 | 1x2 cost / work / HP | 2x2 cost / work / HP | Insulation | Flammability |
+| --- | --- | --- | --- | --- | --- |
+| Brush | `LeanTo_BrushLeanTo` / `LeanTo_WideBrushLeanTo` | 10 wood / 250 / 40 | 15 wood / 400 / 60 | 3°C | 1.4 |
+| Wood | `LeanTo_LeanTo` / `LeanTo_WideLeanTo` (unchanged) | 25 / 600 / 80 | 40 / 900 / 120 | 5°C | 1.0 |
+| Log | `LeanTo_LogLeanTo` / `LeanTo_WideLogLeanTo` | 50 / 1200 / 160 | 80 / 1800 / 240 | 8°C | 0.8 |
+
+- **Separate defs, not stuff.** Each tier has its own shape and art, which stuff tinting can't give, and RimWorld has no brush material. All six share `LeanTo_LeanToBase`.
+- **The wood tier keeps its defNames and stats**, so lean-tos in existing saves are unchanged.
+- **All tiers cost wood.** Brush costs a little so it isn't free cover; no hay or other farmed material, so every tier is buildable on day one.
+- **No research** for any tier; the log tier is gated by cost and work only.
+- **No deterioration.** Brush's drawbacks are low HP and high flammability.
+- **Same rules everywhere else.** Placement, cover, "Slept outside" and "Slept on ground" behave identically for every tier. Any lean-to blocks any other on the same cells, so upgrading means deconstructing the old one first.
+
+### Per-def insulation
+
+- The insulation moves from the `LeanToCover.InsulationC` constant to a field on a new `CompProperties_LeanTo` (`insulationC`), set per def. The base keeps 5 as the default.
+- The thought postfix, both StatParts and the inspect line read the insulation of the lean-to on the pawn's cell (`LeanToAt`), against cold and heat alike, as in 0.1.0.
+- Switching the comp's properties class saves nothing new: the comp still has no `PostExposeData`, so saves stay as they are.
+
+### Architect menu
+
+- Two `DesignatorDropdownGroupDef`s, one per size, each listing brush, wood and log. Architect > Furniture shows two buttons where 0.1.0 showed two entries. uiOrder stays 2005 (1x2) and 2006 (2x2) for all members.
+
+### Snow overlay
+
+- **Visual only.** Snow adds no insulation.
+- Shown when any cell of the lean-to has snow depth (`map.snowGrid.GetDepth`) of 0.4 or more; hidden below.
+- Checked on a rare tick (`tickerType` Rare on the base def). The comp keeps a transient bool, not saved and recomputed on spawn; on a change it marks the lean-to's map mesh dirty so the overlay prints or clears. The overlay prints with the building, just above its altitude.
+- **One overlay per size and rotation, shared by all tiers**: `Things/Building/Furniture/LeanTo/Snow/LeanToSnow_north`, `_east`, `_south` and `WideLeanToSnow_*`, six textures. This works only if all three tiers' roofs fill the same silhouette, which the art must keep (design F already fills the footprint).
+- One stage, no gradient. A light-dusting stage can come later without other changes.
+
+### Artwork
+
+Same object contract and process as "Artwork" above, per tier:
+
+| Tier | Identity and materials |
+| --- | --- |
+| Brush | Leafy boughs and brush laid over two or three thin poles; ragged green-brown edge, visibly flimsier than wood. |
+| Wood | Approved design F, unchanged. |
+| Log | Split logs laid side by side as the roof on stout poles; heavier contour, bark ends visible, reads as sturdier. |
+
+- Textures: `BrushLeanTo_*`, `WideBrushLeanTo_*`, `LogLeanTo_*`, `WideLogLeanTo_*`, `_north`, `_east`, `_south`, 12 new, sizes as in the Textures table. All three tiers share design F's silhouette so the snow overlay fits.
+- Snow overlay: white snow with a cool blue shadow, matching vanilla snow, only on the roof's upper surface, transparent elsewhere; contour only where snow overhangs the roof edge.
+- Review sheet at map zoom: all three tiers side by side over a sleeping spot, a bedroll and a bed, on soil and on snow, with and without the overlay.
+
+### Testing
+
+- Insulation per tier: at 2°C below cold comfort brush removes "Slept in the cold" and at 4°C below it doesn't; at 7°C below log removes it and at 9°C below it doesn't. Same for heat. The stat line shows each tier's value.
+- Placement: every tier on every tier is rejected; each tier over a bed of its size works.
+- Snow: with snow depth set to 1 on the lean-to's cells the overlay shows; at 0 it clears within a rare tick. Visual check by screenshot.
+- Save: an 0.1.0 save with wood lean-tos loads with no errors and the lean-tos keep working.
+- Perf: the per-def lookup adds nothing measurable to the existing budgets; the rare tick over 100 lean-tos stays under the perf budget.
 
 ## Compatibility
 

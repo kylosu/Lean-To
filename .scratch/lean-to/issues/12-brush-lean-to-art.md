@@ -1,0 +1,23 @@
+# 12: Brush lean-to art
+
+Type: build
+Status: ready-for-agent
+Blocked by: 11
+Recommended model: sonnet
+
+## What to build
+
+From the [spec](../spec.md), sections "Artwork" and "Variants and snow" > "Artwork":
+
+- `BrushLeanTo_north`, `_east`, `_south` and `WideBrushLeanTo_*`: leafy boughs and brush over thin poles, visibly flimsier than wood. Keep design F's silhouette so the shared snow overlay fits, and match the approved wood art's contour, light and camera.
+- Start from the 1x2 `_south` as the master; the author selects and approves it before the other views and the wide size.
+- A review sheet beside the wood lean-to and the vanilla sleeping spot and bedroll, at map zoom, with a pawn asleep.
+- Record approvals (hash, the author's words, date) in `docs/artwork.md`, and replace the placeholder.
+
+## Done when
+
+- All six textures are approved by the author and recorded in `docs/artwork.md`.
+- Brush reads as cheaper than wood and as the same family at map zoom.
+- The in-game look is checked once with the textures loaded.
+
+## Comments
