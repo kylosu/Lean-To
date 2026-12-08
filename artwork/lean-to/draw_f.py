@@ -2,9 +2,10 @@
 and raised on forked poles along an eave over the bed.
 
 Views (64 px per cell, light from the upper left, three-quarter camera so a raised point draws further up-screen):
-- south / north: the slope along the left long side, eave toward the middle, poles under the eave at both ends. The roof
-  spans almost the whole length, so north uses the same drawing as south.
-- east: the slope along the far (north) long side, eave toward the camera, so the eave's thickness and pole drop show.
+- south / north: the slope rests on the ground along the left long side and spans the bed's full width, eave along the
+  right side, poles under the eave at both ends. It covers the sleeper; the game's name label and sleep Zzz draw over it.
+  The roof spans almost the whole length, so north uses the same drawing as south.
+- east: the slope rests along the far (north) long side and spans the full width, eave toward the camera.
   West is east mirrored by the game; the design has no handed detail.
 Wide lean-to: the same slope over a 2x2 bed, with a middle pole.
 Usage: python draw_f.py <out_dir>
@@ -29,7 +30,7 @@ def slope_lengthways(layer, xg, xe, top, bot, lift):
     """South view: ground edge at xg (left), raised eave at xe. Straw rows run along the eave; the eave ends in ragged straw;
     the near (bottom) end of the slab shows its thickness."""
     W, H = layer.size
-    end_h = 4 * S
+    end_h = 6 * S  # a thick near end gives the slab depth
     surf = [(xg, top), (xe, top - lift), (xe, bot - lift), (xg, bot)]
     end = [(xg, bot), (xe, bot - lift), (xe, bot - lift + end_h), (xg, bot + end_h * 0.5)]
     shape = ImageChops.lighter(poly_mask((W, H), surf), poly_mask((W, H), end))
@@ -41,13 +42,14 @@ def slope_lengthways(layer, xg, xe, top, bot, lift):
         cy = top - lift + (i + 0.5) * (bot - top) / n
         rd.ellipse([xe - 3 * S, cy - 5.5 * S, xe + 2.6 * S, cy + 5.5 * S], fill=255)
     # Ground shadow to the right of the eave and under the near end.
-    sh = poly_mask((W, H), [(xe - 2 * S, top + 2 * S), (xe + 11 * S, top + 6 * S), (xe + 11 * S, bot + 8 * S), (xg + 6 * S, bot + 8 * S), (xg + 4 * S, bot)], blur=5 * S)
+    sw = min(11 * S, W - xe - S)  # keep the shadow inside the sprite so it doesn't stop at a hard cell edge
+    sh = poly_mask((W, H), [(xe - 2 * S, top + 2 * S), (xe + sw, top + 6 * S), (xe + sw, bot + 8 * S), (xg + 6 * S, bot + 8 * S), (xg + 4 * S, bot)], blur=3 * S)
     shadow = Image.new("RGBA", (W, H), (20, 14, 8, 0))
     shadow.putalpha(sh.point(lambda v: v * 90 // 255))
     layer.alpha_composite(shadow)
     body = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     bd = ImageDraw.Draw(body)
-    rows = 3
+    rows = max(3, round((xe - xg) / (18 * S)))
     col_w = (xe - xg) / rows
     for r in range(rows):
         xa = xg + r * col_w
@@ -63,6 +65,14 @@ def slope_lengthways(layer, xg, xe, top, bot, lift):
     dark = Image.new("RGBA", (W, H), (30, 20, 10, 0))
     dark.putalpha(grad)
     body.alpha_composite(dark)
+    # Ground edge: the slope meets the ground in a dark strip, so the near side reads as low and the eave as raised.
+    gedge = Image.new("L", (W, H), 0)
+    ged = ImageDraw.Draw(gedge)
+    for i in range(int(8 * S)):
+        ged.line([(xg + i, 0), (xg + i, H)], fill=int(210 * (1 - i / (8 * S)) ** 1.5))
+    gdark = Image.new("RGBA", (W, H), (36, 24, 12, 0))
+    gdark.putalpha(gedge)
+    body.alpha_composite(gdark)
     for r in range(rows):
         xa = xg + r * col_w
         for i in range(8):
@@ -85,9 +95,9 @@ def slope_lengthways(layer, xg, xe, top, bot, lift):
 def south(w):
     W, H = w * S, 128 * S
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    xg, xe = 2 * S, int((w // 2 + 1 + (6 if w > 64 else 0)) * S)
+    xg, xe = 2 * S, (w - 10) * S  # full width: the eave and its forks sit just inside the far side
     lift = 3 * S
-    top, bot = 10 * S, 108 * S
+    top, bot = 6 * S, 112 * S
     ys = [top - lift + 7 * S, bot - lift - 3 * S] + ([(top + bot) / 2 - lift] if w > 64 else [])
     for y in ys:
         pole(im, (xe + 1 * S, y), (xe + 1 * S, y + (EAVE_H + POLE_DROP) * S), POLE_W)
@@ -101,12 +111,12 @@ def east(w_long, h_cells_px):
     """Head end left; the slope rests on the ground along the far side (top) and its eave faces the camera."""
     W, H = w_long * S, h_cells_px * S
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ye = int((h_cells_px // 2 - 2 + (6 if h_cells_px > 64 else 0)) * S)
+    ye = (h_cells_px - EAVE_H - POLE_DROP - 2) * S  # full width: the poles stand on the bed's near edge
     x0, x1 = 10 * S, (w_long - 10) * S
     xs = [x0 / S + 7, x1 / S - 7] + ([w_long / 2] if h_cells_px > 64 else [])
     for x in xs:
         pole(im, (x * S, ye), (x * S, ye + (EAVE_H + POLE_DROP) * S), POLE_W)
-    roof(im, x0, x1, 2 * S, ye, 2, EAVE_H * S)
+    roof(im, x0, x1, 2 * S, ye, 3, EAVE_H * S)
     for x in xs:
         forks(im, x, ye)
     return im
