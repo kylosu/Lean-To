@@ -24,12 +24,14 @@ Approved textures (SHA-256, first 16 hex digits):
 
 | Texture | Hash |
 | --- | --- |
-| `LeanTo_south.png` | `58210BBEABE90086` |
-| `LeanTo_north.png` | `7092E12785621EF8` |
-| `LeanTo_east.png` | `806FE54B9FAC08CF` |
-| `WideLeanTo_south.png` | `2DD903F3DDD33F4E` |
-| `WideLeanTo_north.png` | `B0CFAD6EE76F3442` |
-| `WideLeanTo_east.png` | `6C199E240A392E2A` |
+| `LeanTo_south.png` | `50277755B74ABDF4` |
+| `LeanTo_north.png` | `F25E2D413DFE3362` |
+| `LeanTo_east.png` | `9886E1F00C07BC46` |
+| `WideLeanTo_south.png` | `F62F606EC40AF61D` |
+| `WideLeanTo_north.png` | `2CD5108D5838FEB4` |
+| `WideLeanTo_east.png` | `F157C33B3C3D0ECF` |
+
+Opaque roofs (2026-12-08): the straw, seam and furrow strokes were drawn with a partial alpha that replaced the roof's own, so interior roof pixels sat at about 200 to 240 alpha and the bed showed through slightly. The recipes now force the roof body opaque before masking it with the outline. Only the alpha changed: no pixel's transparent or opaque outline moved, and the colours of pixels opaque in both versions differ by at most 11 levels of 255 (mean under 0.25). The wood and log hashes in this file are the new ones; the brush art had no partial strokes, so its six files are byte for byte the same.
 
 In-game check of the earlier, shallower pitch: run `20261208-074133-leanto-draworder-s1-cbb3011d` (batch `leanto-draworder`) showed every view over the sleeping spot, bedroll and wooden bed and their doubles, in all four rotations. The steeper pitch is checked with the brush and log art (tickets 12 and 13).
 
@@ -44,12 +46,12 @@ The same design F outline, pitch, open near end, poles and forks as the wood lea
 
 | Texture | Hash | Texture | Hash |
 | --- | --- | --- | --- |
-| `BrushLeanTo_south.png` | `979BF6A7246AB890` | `LogLeanTo_south.png` | `27925C1E0514EAE8` |
-| `BrushLeanTo_north.png` | `0A748A2ECEE63AB2` | `LogLeanTo_north.png` | `B14D0A36CD1CC676` |
-| `BrushLeanTo_east.png` | `C42C0400EE79EE37` | `LogLeanTo_east.png` | `165F97BC9D5E7D32` |
-| `WideBrushLeanTo_south.png` | `AD075C7BC1A36C43` | `WideLogLeanTo_south.png` | `A2492338514F49F6` |
-| `WideBrushLeanTo_north.png` | `9B7B02B0ABDD9C48` | `WideLogLeanTo_north.png` | `30A2EFB53D26A4B6` |
-| `WideBrushLeanTo_east.png` | `FB62363B2BCC0799` | `WideLogLeanTo_east.png` | `85806C98823DD05A` |
+| `BrushLeanTo_south.png` | `979BF6A7246AB890` | `LogLeanTo_south.png` | `9C12C26E8CBF5355` |
+| `BrushLeanTo_north.png` | `0A748A2ECEE63AB2` | `LogLeanTo_north.png` | `15AED4F5E8AB2CC9` |
+| `BrushLeanTo_east.png` | `C42C0400EE79EE37` | `LogLeanTo_east.png` | `5C189341B725BC46` |
+| `WideBrushLeanTo_south.png` | `AD075C7BC1A36C43` | `WideLogLeanTo_south.png` | `3BCA22C15B135058` |
+| `WideBrushLeanTo_north.png` | `9B7B02B0ABDD9C48` | `WideLogLeanTo_north.png` | `75B80FFB286B6042` |
+| `WideBrushLeanTo_east.png` | `FB62363B2BCC0799` | `WideLogLeanTo_east.png` | `810820E34CCB3283` |
 
 ## Selection and approval
 

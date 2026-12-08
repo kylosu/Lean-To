@@ -114,6 +114,9 @@ def roof(layer, x0, x1, y_back, y_eave, rows, eave_h):
     for i in range(n):
         cx = x0 + (i + 0.5) * (x1 - x0) / n
         rd.ellipse([cx - 3 * S, y_eave + eave_h - 2.5 * S, cx + 3 * S, y_eave + eave_h + 1.5 * S], fill=255)
+    # The straw and seam strokes above are drawn with a partial alpha that replaces the body's, so the roof would show the bed
+    # through it. The outline mask already bounds the roof, so make the body opaque before masking.
+    body.putalpha(255)
     out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     out.paste(body, (0, 0), rag)
     # Recolour the scallops below the eave band to match the eave.

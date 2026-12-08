@@ -151,6 +151,7 @@ def roof_tier(layer, xg, xe, top, bot, lift, kind, style):
     sh = poly_mask((W, H), [(xe - 2 * S, top + 2 * S), (xe + sw, top + 6 * S), (xe + sw, bot + 8 * S), (xg + 6 * S, bot + 8 * S), (xg + 4 * S, bot)], blur=3 * S)
     shadow = Image.new("RGBA", (W, H), (20, 14, 8, 0)); shadow.putalpha(sh.point(lambda v: v * 90 // 255)); layer.alpha_composite(shadow)
     body = tier_body(W, H, xg, xe, top, bot, lift, end, kind, style)
+    body.putalpha(255)  # furrow strokes carry a partial alpha that replaces the body's; the outline mask bounds the roof
     out = Image.new("RGBA", (W, H), (0, 0, 0, 0)); out.paste(body, (0, 0), rag)
     paste_col(out, INK, contour(rag, 2.5))
     layer.alpha_composite(out)
@@ -223,6 +224,7 @@ def east(kind, style, w_long, h_px):
         for y in range(int(ye), int(ye + eave_h) + 1):
             t = (y - ye) / eave_h
             ed.line([(x0, y), (x1, y)], fill=lerp((120, 84, 50), (58, 40, 24), t) + (255,))
+    body.putalpha(255)  # as in roof_tier()
     out = Image.new("RGBA", (W, H), (0, 0, 0, 0)); out.paste(body, (0, 0), rag)
     paste_col(out, INK, contour(rag, 2.5))
     j = Image.new("L", (W, H), 0)

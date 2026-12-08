@@ -89,6 +89,9 @@ def slope_lengthways(layer, xg, xe, top, bot, lift):
     # The slab's near end: darker straw butts.
     em = poly_mask((W, H), end)
     paste_col(body, EAVE, em)
+    # The straw and seam strokes above are drawn with a partial alpha that replaces the body's, so the roof would show the bed
+    # through it. The outline mask already bounds the roof, so make the body opaque before masking.
+    body.putalpha(255)
     out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     out.paste(body, (0, 0), rag)
     paste_col(out, (86, 66, 38), ImageChops.subtract(rag, shape))  # the straw-end scallops
