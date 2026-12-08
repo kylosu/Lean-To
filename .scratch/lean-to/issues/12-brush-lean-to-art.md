@@ -1,7 +1,7 @@
 # 12: Brush lean-to art
 
 Type: build
-Status: ready-for-agent
+Status: done
 Blocked by: 11
 Recommended model: sonnet
 
@@ -21,3 +21,5 @@ From the [spec](../spec.md), sections "Artwork" and "Variants and snow" > "Artwo
 - The in-game look is checked once with the textures loaded.
 
 ## Comments
+
+- 2026-12-08: In-game look checked with the textures loaded. Run `20261208-185216-leanto-draworder-s1-62d4a3d1` (`leanto-draworder`, new `leanto.draworder.tiers` case): overall PASS, no log errors naming LeanTo. Brush, wood and log lean-tos, 1x2 and 2x2, over beds with sleepers in all four rotations at map zoom (captures in ignored `work/captures/run-185216/`, best one `work/captures/tiers-ingame.png`). The brush tier shows its own texture in every rotation and both sizes, with no tinted wood, no pink or missing textures, west mirrors east, and the roof slope and open near end read correctly.
