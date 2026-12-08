@@ -8,12 +8,15 @@ using Verse.AI;
 
 namespace LeanTo.DevTests;
 
-/// <summary>Ticket 02: 5 C of insulation under a lean-to, for "Slept in the cold" and "Slept in the heat", both comfort stats and hypothermia.</summary>
+/// <summary>Ticket 02: 5 C of insulation under a lean-to, for "Slept in the cold" and "Slept in the heat", both comfort stats and hypothermia.
+/// Ticket 10: the thresholds come from the def's insulation, and an override shows the def's value is what counts.</summary>
 public sealed class WarmthBatch : LeanToBatch
 {
     private const string P = "leanto.warmth.";
     private const string Canary = P + "canary", Cold = P + "cold-thought", Stat = P + "stat-line", Hypo = P + "hypothermia", Inspect = P + "inspect",
-        Heat = P + "heat-thought";
+        Heat = P + "heat-thought", Override = P + "def-insulation";
+    private const string WoodDef = "LeanTo_LeanTo";
+    private const float OverrideC = 8f;
 
     public override string Id => "leanto-warmth";
     public override int RunAllOrder => 20;
@@ -21,12 +24,13 @@ public sealed class WarmthBatch : LeanToBatch
 
     public override IReadOnlyList<PlannedCase> Plan => new[]
     {
-        new PlannedCase(Canary, Levels.Mechanical, "both comfort stats have the lean-to part and the insulation constant is 5 C"),
+        new PlannedCase(Canary, Levels.Mechanical, "both comfort stats have the lean-to part and the wood lean-to's insulation is 5 C"),
         new PlannedCase(Inspect, Levels.PlayerWorkflow, "the lean-to's inspect pane states the effect and the 5 C"),
         new PlannedCase(Stat, Levels.PlayerWorkflow, "asleep under a lean-to the min comfortable temperature breakdown shows -5 C and the max +5 C; awake, or asleep in the open, they do not"),
         new PlannedCase(Hypo, Levels.PlayerWorkflow, "at the same freezing temperature hypothermia rises more slowly for a pawn asleep under a lean-to than for one in the open"),
         new PlannedCase(Cold, Levels.PlayerWorkflow, "3 C below cold comfort: Slept in the cold without a lean-to only; 7 C below: both"),
         new PlannedCase(Heat, Levels.PlayerWorkflow, "3 C above heat comfort: Slept in the heat without a lean-to only; 7 C above: both"),
+        new PlannedCase(Override, Levels.Mechanical, "with the lean-to's def insulation set to 8 C: 6 C below cold comfort no Slept in the cold under it, 10 C below it still comes; the stat line shows -8"),
     };
 
     // A baseline colonist without clothes, so every pawn has the race's own comfort range.
@@ -39,10 +43,11 @@ public sealed class WarmthBatch : LeanToBatch
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)
     {
-        var area = Kit.Area(ctx, 16, 12);
+        var area = Kit.Area(ctx, 16, 15);
         yield return Wait.Ticks(1);
         int x0 = area.minX + 1;
-        int zStat = area.minZ + 1, zHypo = area.minZ + 4, zCold = area.minZ + 7, zHeat = area.minZ + 10;
+        int zStat = area.minZ + 1, zHypo = area.minZ + 4, zCold = area.minZ + 7, zHeat = area.minZ + 10, zOverride = area.minZ + 13;
+        float ins = LeanToCover.Props(Kit.Def(WoodDef)).insulationC;
         float comfy = ThingDefOf.Human.GetStatValueAbstract(StatDefOf.ComfyTemperatureMin);
         float comfyMax = ThingDefOf.Human.GetStatValueAbstract(StatDefOf.ComfyTemperatureMax);
         AmbientOverride.Install();
@@ -54,8 +59,8 @@ public sealed class WarmthBatch : LeanToBatch
             c.Step(stat.parts != null && stat.parts.Any(p => p is StatPart_LeanTo l && !l.heat), "the min comfortable temperature stat has the lean-to part");
             var maxStat = StatDefOf.ComfyTemperatureMax;
             c.Step(maxStat.parts != null && maxStat.parts.Any(p => p is StatPart_LeanTo l && l.heat), "the max comfortable temperature stat has the lean-to heat part");
-            c.Expect("insulation", 5f).Observe("insulation", LeanToCover.InsulationC);
-            c.Step(LeanToCover.InsulationC == 5f, "the insulation constant is 5 C");
+            c.Expect("insulation", 5f).Observe("insulation", ins);
+            c.Step(ins == 5f, "the wood lean-to's def insulation is 5 C");
             c.Observe("human comfy min", comfy);
             c.Conclude();
 
@@ -129,7 +134,7 @@ public sealed class WarmthBatch : LeanToBatch
                     // about 11.6 C for the rate to depend on it. 20 C below the open sleeper's safe minimum (comfort - 10); 15 C for the covered one.
                     // Each pawn's own comfort without the lean-to, since in a modpack two generated pawns can differ in cold tolerance.
                     float baseOpen = open.GetStatValue(StatDefOf.ComfyTemperatureMin);
-                    float baseCovered = covered.GetStatValue(StatDefOf.ComfyTemperatureMin) + LeanToCover.InsulationC;
+                    float baseCovered = covered.GetStatValue(StatDefOf.ComfyTemperatureMin) + ins;
                     float ambient = baseOpen - 10f - 20f, ambientCovered = baseCovered - 10f - 20f;
                     AmbientOverride.Set(covered, ambientCovered);
                     AmbientOverride.Set(open, ambient);
@@ -151,31 +156,57 @@ public sealed class WarmthBatch : LeanToBatch
 
             // ---- cold and heat thoughts ------------------------------------------------------------------------------------
             if (ctx.Applies(Cold))
-                foreach (var w in Thought(ctx, Cold, ThoughtDefOf.SleptInCold, x0, zCold, comfy, -1f)) yield return w;
+                foreach (var w in Thought(ctx, Cold, ThoughtDefOf.SleptInCold, x0, zCold, comfy, -1f, ins)) yield return w;
             if (ctx.Applies(Heat))
-                foreach (var w in Thought(ctx, Heat, ThoughtDefOf.SleptInHeat, x0, zHeat, comfyMax, +1f)) yield return w;
+                foreach (var w in Thought(ctx, Heat, ThoughtDefOf.SleptInHeat, x0, zHeat, comfyMax, +1f, ins)) yield return w;
+
+            // ---- def insulation override -----------------------------------------------------------------------------------
+            // The cold-thought case again with the wood def's insulation raised to 8 C, restored afterwards.
+            if (ctx.Applies(Override))
+            {
+                var props = LeanToCover.Props(Kit.Def(WoodDef));
+                props.insulationC = OverrideC;
+                try
+                {
+
+                    foreach (var w in Thought(ctx, Override, ThoughtDefOf.SleptInCold, x0, zOverride, comfy, -1f, OverrideC, StatLineCheck, $"Test raised {WoodDef}'s insulationC from {ins:F0} to {OverrideC:F0} C for this case, restored after it")) yield return w;
+                }
+                finally { props.insulationC = ins; }
+            }
         }
         finally { AmbientOverride.Remove(); }
     }
 
-    // Four sleepers, 3 and 7 C past the race's comfort limit (vanilla's thought threshold), with and without a lean-to.
-    // sign -1 is below the cold limit, +1 above the heat limit.
-    private static IEnumerable<Wait> Thought(BatchContext ctx, string id, ThoughtDef thought, int x0, int z, float limit, float sign)
+    // While all four are asleep, the covered sleeper's min breakdown line shows the insulation.
+    private static void StatLineCheck(CaseScope k, Pawn covered, float insulation)
     {
+        string line = Line(covered, out _);
+        k.Observe("covered asleep line", line ?? "no line");
+        k.Step(line != null && line.Contains("-" + insulation.ToString("F0")), $"asleep under cover the breakdown shows the -{insulation:F0} line");
+    }
+
+    // Four sleepers, 2 C inside and 2 C past the lean-to's insulation beyond the race's comfort limit (vanilla's thought threshold),
+    // with and without a lean-to; for the 5 C wood lean-to that is 3 and 7 C. sign -1 is below the cold limit, +1 above the heat limit.
+    private static IEnumerable<Wait> Thought(BatchContext ctx, string id, ThoughtDef thought, int x0, int z, float limit, float sign, float insulation,
+        Action<CaseScope, Pawn, float> whileAsleep = null, string note = null)
+    {
+        float inside = insulation - 2f, outside = insulation + 2f;
         var k = ctx.Begin(id);
+        if (note != null) k.Setup(note);
         string side = sign < 0 ? "below cold" : "above heat";
         var cells = Enumerable.Range(0, 4).Select(i => new IntVec3(x0 + 3 * i, 0, z)).ToArray();
         LeanToKit.SpawnLeanTo(ctx, cells[0], Rot4.South);
         LeanToKit.SpawnLeanTo(ctx, cells[2], Rot4.South);
         var pawns = cells.Select(cell => Bare(ctx, cell)).ToArray();   // covered3, open3, covered7, open7
         k.Subject(pawns);
-        float[] past = { 3f, 3f, 7f, 7f };
+        float[] past = { inside, inside, outside, outside };
         for (int i = 0; i < 4; i++) AmbientOverride.Set(pawns[i], limit + sign * past[i]);
-        k.Setup($"Ambient temperature held at {limit + sign * 3f:F1} C (3 {side} comfort) for pawns 1-2 and {limit + sign * 7f:F1} C (7 {side}) for pawns 3-4; pawns 1 and 3 are under lean-tos");
+        k.Setup($"Ambient temperature held at {limit + sign * inside:F1} C ({inside:F0} {side} comfort) for pawns 1-2 and {limit + sign * outside:F1} C ({outside:F0} {side}) for pawns 3-4; pawns 1 and 3 are under lean-tos");
         var keeps = Kit.All(pawns.Select((p, i) => LeanToKit.KeepAsleep(p, null, cells[i])).ToArray());
         var applied = Wait.Until(() => pawns.All(p => p.mindState.applyBedThoughtsOnLeave), 16000, keeps);
         yield return applied;
         bool ok = !applied.TimedOut;
+        if (ok && whileAsleep != null) whileAsleep(k, pawns[0], insulation);
         foreach (var p in pawns)
         {
             p.needs.rest.CurLevel = 1f;
@@ -188,12 +219,13 @@ public sealed class WarmthBatch : LeanToBatch
         {
             int Cd(int i) => LeanToKit.Copies(pawns[i], thought);
             string label = thought.defName;
-            k.Observe($"3 {side}: covered / open", $"{Cd(0)} / {Cd(1)}").Observe($"7 {side}: covered / open", $"{Cd(2)} / {Cd(3)}");
-            k.Expect($"3 {side}: covered / open", "0 / 1").Expect($"7 {side}: covered / open", "1 / 1");
-            k.Step(Cd(1) == 1, $"3 C {side} comfort without a lean-to: {label}");
-            k.Step(Cd(0) == 0, $"3 C {side} comfort under a lean-to: no {label}");
-            k.Step(Cd(3) == 1, $"7 C {side} comfort without a lean-to: {label}");
-            k.Step(Cd(2) == 1, $"7 C {side} comfort under a lean-to: still {label}");
+            string a = $"{inside:F0} {side}", b = $"{outside:F0} {side}";
+            k.Observe($"{a}: covered / open", $"{Cd(0)} / {Cd(1)}").Observe($"{b}: covered / open", $"{Cd(2)} / {Cd(3)}");
+            k.Expect($"{a}: covered / open", "0 / 1").Expect($"{b}: covered / open", "1 / 1");
+            k.Step(Cd(1) == 1, $"{a} comfort without a lean-to: {label}");
+            k.Step(Cd(0) == 0, $"{a} comfort under a lean-to: no {label}");
+            k.Step(Cd(3) == 1, $"{b} comfort without a lean-to: {label}");
+            k.Step(Cd(2) == 1, $"{b} comfort under a lean-to: still {label}");
             k.Conclude();
         }
         foreach (var p in pawns) AmbientOverride.Clear(p);

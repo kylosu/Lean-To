@@ -154,7 +154,7 @@ Three tiers, each in both sizes: **brush** (boughs and brush over poles), **wood
 
 ### Per-def insulation
 
-- The insulation moves from the `LeanToCover.InsulationC` constant to a field on a new `CompProperties_LeanTo` (`insulationC`), set per def. The base keeps 5 as the default.
+- The insulation moves from the `LeanToCover.InsulationC` constant to a field on a new `CompProperties_LeanTo` (`insulationC`), set per def. The base keeps 5 as the default. A child def's `comps` items add to the parent's, so brush and log replace the list with `<comps Inherit="False">` and their own `CompProperties_LeanTo` (ticket 10).
 - The thought postfix, both StatParts and the inspect line read the insulation of the lean-to on the pawn's cell (`LeanToAt`), against cold and heat alike, as in 0.1.0.
 - Switching the comp's properties class saves nothing new: the comp still has no `PostExposeData`, so saves stay as they are.
 

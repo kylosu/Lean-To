@@ -5,7 +5,8 @@
        pawn (LayingPawn), as the author chose in ticket 04, so the art keeps the sleeper's head area open. FurnitureBase makes it Furniture and minifiable. -->
   <ThingDef ParentName="FurnitureBase" Name="LeanTo_LeanToBase" Abstract="True">
     <!-- A vanilla class, so a saved lean-to names no Lean-To class and removing the mod logs only vanilla's missing-def errors (ticket 09).
-         CompLeanTo marks the def as a lean-to and adds the inspect line; it saves nothing. -->
+         CompLeanTo marks the def as a lean-to, holds its insulation and adds the inspect line; it saves nothing.
+         A tier with other insulation replaces this list with <comps Inherit="False">, since a child's list items add to the parent's. -->
     <thingClass>Building</thingClass>
     <altitudeLayer>PawnUnused</altitudeLayer>
     <passability>Standable</passability>
@@ -30,8 +31,8 @@
       <li>LeanTo.PlaceWorker_LeanTo</li>
     </placeWorkers>
     <comps>
-      <li>
-        <compClass>LeanTo.CompLeanTo</compClass>
+      <li Class="LeanTo.CompProperties_LeanTo">
+        <insulationC>5</insulationC>
       </li>
     </comps>
   </ThingDef>

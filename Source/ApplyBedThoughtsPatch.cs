@@ -18,12 +18,12 @@ public static class ApplyBedThoughtsPatch
     static void Postfix(Pawn actor)
     {
         var memories = actor?.needs?.mood?.thoughts?.memories;
-        if (memories == null || !LeanToCover.IsCovered(actor)) return;
+        if (memories == null || LeanToCover.Insulation(actor) is not float insulation) return;
         memories.RemoveMemoriesOfDef(ThoughtDefOf.SleptOutside);
         float ambient = actor.AmbientTemperature;
-        if (ambient >= Threshold(actor, StatDefOf.ComfyTemperatureMin) - LeanToCover.InsulationC)
+        if (ambient >= Threshold(actor, StatDefOf.ComfyTemperatureMin) - insulation)
             memories.RemoveMemoriesOfDef(ThoughtDefOf.SleptInCold);
-        if (ambient <= Threshold(actor, StatDefOf.ComfyTemperatureMax) + LeanToCover.InsulationC)
+        if (ambient <= Threshold(actor, StatDefOf.ComfyTemperatureMax) + insulation)
             memories.RemoveMemoriesOfDef(ThoughtDefOf.SleptInHeat);
     }
 

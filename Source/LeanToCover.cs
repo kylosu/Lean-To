@@ -5,29 +5,37 @@ namespace LeanTo;
 
 public static class LeanToCover
 {
-    /// <summary>Degrees of insulation under cover, against cold and heat alike, shared by the thought postfix and the comfort stat parts.</summary>
-    public static readonly float InsulationC = 5f;
+    // Indexed by ThingDef.index: the lean-to settings, or null for anything else. Built on first use, after defs have loaded.
+    private static CompProperties_LeanTo[] leanToProps;
 
-    // Indexed by ThingDef.index. Built on first use, after defs have loaded.
-    private static bool[] leanToDefs;
-
-    /// <summary>True for a lean-to def: one with <see cref="CompLeanTo"/>. Keyed on the def, not the thing's class, so a lean-to
+    /// <summary>A lean-to def's settings, or null if the def isn't a lean-to. Keyed on the def, not the thing's class, so a lean-to
     /// can be a plain Building and saves from before ticket 09 (class <see cref="Building_LeanTo"/>) behave the same.</summary>
-    public static bool IsLeanTo(ThingDef def)
+    public static CompProperties_LeanTo Props(ThingDef def)
     {
-        if (leanToDefs == null)
+        if (leanToProps == null)
         {
             var defs = DefDatabase<ThingDef>.AllDefsListForReading;
-            var flags = new bool[defs.Count == 0 ? 0 : defs.Max(d => d.index) + 1];
+            var props = new CompProperties_LeanTo[defs.Count == 0 ? 0 : defs.Max(d => d.index) + 1];
             foreach (var d in defs)
-                if (d.HasComp(typeof(CompLeanTo))) flags[d.index] = true;
-            leanToDefs = flags;
+                props[d.index] = d.GetCompProperties<CompProperties_LeanTo>();
+            leanToProps = props;
         }
-        return def != null && def.index < leanToDefs.Length && leanToDefs[def.index];
+        return def != null && def.index < leanToProps.Length ? leanToProps[def.index] : null;
     }
 
+    /// <summary>True for a lean-to def: one with <see cref="CompProperties_LeanTo"/>.</summary>
+    public static bool IsLeanTo(ThingDef def) => Props(def) != null;
+
     /// <summary>True when the pawn's current cell has a lean-to on it. The cell's thing list is short, so a scan is enough.</summary>
-    public static bool IsCovered(Pawn pawn) => pawn?.MapHeld != null && LeanToAt(pawn.MapHeld, pawn.PositionHeld) != null;
+    public static bool IsCovered(Pawn pawn) => Insulation(pawn) != null;
+
+    /// <summary>The insulation of the lean-to on the pawn's cell, or null when it isn't covered.</summary>
+    public static float? Insulation(Pawn pawn)
+    {
+        if (pawn?.MapHeld == null) return null;
+        var leanTo = LeanToAt(pawn.MapHeld, pawn.PositionHeld);
+        return leanTo == null ? null : Props(leanTo.def).insulationC;
+    }
 
     /// <summary>The lean-to on the cell, or null.</summary>
     public static Thing LeanToAt(Map map, IntVec3 cell)
