@@ -8,7 +8,7 @@ Follows `E:/Coding/Templates/Steam/rimworld/rimworld-art-guide.md`. The object c
 
 ## Design F: lengthways thatch slope, full width (approved)
 
-One thatch slope runs the length of the bed. It rests on the ground along one long side and is raised on forked poles along an eave over the bed. It fills the footprint edge to edge and hides the sleeper; the game's name label and sleep Zzz still draw over it, so an occupied lean-to reads as occupied without extra drawing. Depth comes from the shadow falling toward the camera, a thick near end and the poles along the eave.
+One thatch slope runs the length of the bed. It rests on the ground along one long side and is raised on forked poles along an eave over the bed. It fills the footprint edge to edge and hides the sleeper; the game's name label and sleep Zzz still draw over it, so an occupied lean-to reads as occupied without extra drawing. Depth comes from the pitch: the eave rises 22 px above the ground edge on the 1x2 and 44 px on the wide size (the same slope), the thatch courses rise with it, and the near end shows the shaded ground under the roof with the front pole standing in it. A triangle of bare ground shows at the far corner. In the east views the eave stands the same height above the near edge, and the shaded ground under it shows between the poles.
 - **South:** the slope lies along the left side and opens to the right.
 - **North:** south mirrored, so it opens to the left. Turned round, the closed side moves to the other long side, and two lean-tos facing opposite ways open toward each other round a fire.
 - **East:** the slope lies along the far side, and the eave faces the camera.
@@ -24,14 +24,14 @@ Approved textures (SHA-256, first 16 hex digits):
 
 | Texture | Hash |
 | --- | --- |
-| `LeanTo_south.png` | `C77C78EE2E9C6C71` |
-| `LeanTo_north.png` | `DAD55561CBE04C42` |
-| `LeanTo_east.png` | `B26841879A7D8F62` |
-| `WideLeanTo_south.png` | `744A902C608E34D6` |
-| `WideLeanTo_north.png` | `A2D9D6C67F257DB2` |
-| `WideLeanTo_east.png` | `5F325DFF75FA9399` |
+| `LeanTo_south.png` | `58210BBEABE90086` |
+| `LeanTo_north.png` | `7092E12785621EF8` |
+| `LeanTo_east.png` | `806FE54B9FAC08CF` |
+| `WideLeanTo_south.png` | `2DD903F3DDD33F4E` |
+| `WideLeanTo_north.png` | `B0CFAD6EE76F3442` |
+| `WideLeanTo_east.png` | `6C199E240A392E2A` |
 
-In-game check: run `20261208-074133-leanto-draworder-s1-cbb3011d` (batch `leanto-draworder`) shows every view over the sleeping spot, bedroll and wooden bed and their doubles, in all four rotations.
+In-game check of the earlier, shallower pitch: run `20261208-074133-leanto-draworder-s1-cbb3011d` (batch `leanto-draworder`) showed every view over the sleeping spot, bedroll and wooden bed and their doubles, in all four rotations. The steeper pitch is checked with the brush and log art (tickets 12 and 13).
 
 ## Selection and approval
 
@@ -42,12 +42,13 @@ In-game check: run `20261208-074133-leanto-draworder-s1-cbb3011d` (batch `leanto
 | 2026-12-08 | All six textures, design F at half width | Approved after the in-game review sheet, then superseded | "Approve F" |
 | 2026-12-08 | Design F widened to the full bed | Chosen after the half-width roof read as too small; the name label and Zzz show the sleeper | "full size, but how do we still show there is a pawn in it?", then "maybe we just draw the pawns name at the top and have the zzz visible over top?" |
 | 2026-12-08 | All six textures, full-width design F | Approved after the in-game review sheet, then stretched at the author's request | "Approve full width" |
-| 2026-12-08 | All six textures, design F filling the footprint, hashes above | Stretched to the footprint edges after the author marked the expected extent on the preview | "I'd expect the lean to to cover more of the sleeping spot like this" |
+| 2026-12-08 | All six textures, design F filling the footprint | Stretched to the footprint edges after the author marked the expected extent on the preview | "I'd expect the lean to to cover more of the sleeping spot like this" |
 | 2026-12-08 | Workshop preview `About/Preview.png` (`317F4BDB29B9B822`), built by `tools/workshop-preview.py` | Approved; styled after Better Looking Overlays' preview at the author's request | "Approve preview" |
 | 2026-12-08 | North views mirrored from south | Made for the campfire scene the author asked for, with both lean-tos opening toward the fire | "with the inside of the leanto facing the fire" |
 | 2026-12-08 | Workshop preview rebuilt from the campfire scene (`leanto-campfire`), full frame with the title and subtitle, no sunburst | Approved (`DD1D5032B30E074A`); the animated version below was dropped | "I think that should be the preview as well", then "maybe we make the preview this image with the current text? remove the sunburst?", then "nah lets just use the preview we had" |
 | 2026-12-08 | Animated Workshop preview `docs/images/workshop/preview.gif` (`tools/workshop-preview-gif.py`): the PNG preview with only the flame moving, a 0.93 s seamless loop, 787 KB | Declined; the GIF and its script were removed | "what if we just have a very short loop of the flame animation, like 1s that loops perfectly?" |
-| 2026-12-08 | Brush lean-to `_south` master, candidate A (leafy boughs; `33C5493B234C0B4F`) | Selected from A, B and C, then redrawn on the wood art's poles and forks; approved | "Brush A, log Round A, however the sticks are wrong for some reason? The supports", then "Approve both" |
-| 2026-12-08 | Log lean-to `_south` master, candidate A (round logs; `1060BF06A68D4EB9`) | Selected from A, B and C, then redrawn on the wood art's poles and forks; approved | same as above |
+| 2026-12-08 | All six textures, design F at a steeper pitch (eave 22 px, wide 44 px, thatch sheared to the slope), hashes above | Approved after the author found the slope too shallow; chosen from lifts 3, 10, 16 and 22, the wide size at the same pitch | "Im worried the angle is too flat, the slope of the roof looks too shallow", then "lift 22, but I felle like the texture also needs to match", "Same pitch (44)" and "Approve" |
+| 2026-12-08 | Brush lean-to `_south` master, candidate A (leafy boughs; `33C5493B234C0B4F`) | Selected from A, B and C, then redrawn on the wood art's poles and forks; approved at the old pitch, to be redrawn at the new one | "Brush A, log Round A, however the sticks are wrong for some reason? The supports", then "Approve both" |
+| 2026-12-08 | Log lean-to `_south` master, candidate A (round logs; `1060BF06A68D4EB9`) | Selected from A, B and C, then redrawn on the wood art's poles and forks; approved at the old pitch, to be redrawn at the new one | same as above |
 
 Design D's recipe stays in `artwork/lean-to/draw_views.py` for reference.

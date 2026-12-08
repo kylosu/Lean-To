@@ -26,6 +26,9 @@ exec(src)  # S, colours, pole(), roof(), forks(), poly_mask(), contour(), paste_
 OUT = Path(out_dir)
 OUT.mkdir(parents=True, exist_ok=True)
 
+LIFT = 22  # px the eave rises above the ground edge in south/north; chosen by the author over 3, 10 and 16
+INTERIOR = (44, 32, 20)
+
 
 def slope_lengthways(layer, xg, xe, top, bot, lift):
     """South view: ground edge at xg (left), raised eave at xe. Straw rows run along the eave; the eave ends in ragged straw;
@@ -79,6 +82,9 @@ def slope_lengthways(layer, xg, xe, top, bot, lift):
         for i in range(8):
             y = top + (i + 0.4 + (r % 2) * 0.5) * (bot - top) / 8.6
             bd.line([(xa + col_w * 0.25, y), (xa + col_w * 0.7, y + S)], fill=lerp(THATCH_MID, THATCH_DARK, 0.4) + (105,), width=int(S * 0.9))
+    # The texture is painted square to the sprite; shear it so its courses and falloff rise with the eave like the outline.
+    k = lift / (xe - xg)
+    body = body.transform(body.size, Image.AFFINE, (1, 0, 0, k, 1, -k * xg), resample=Image.BICUBIC)
     body = body.filter(ImageFilter.GaussianBlur(S * 0.5))
     # The slab's near end: darker straw butts.
     em = poly_mask((W, H), end)
@@ -99,13 +105,19 @@ def south(w):
     # The roof fills the footprint: ground edge on the near side, eave and forks just inside the far side, the slab end at the
     # bottom edge. The near pole stands far enough up that its foot stays on the sprite.
     xg, xe = 1 * S, (w - 5) * S
-    lift = 3 * S
-    top, bot = 4 * S, 119 * S
-    ys = [top - lift + 7 * S, H - (EAVE_H + POLE_DROP + 2) * S] + ([(top + bot) / 2 - lift] if w > 64 else [])
+    rise = LIFT * w // 64  # same pitch at every width: the wide roof rises twice as far over twice the run
+    lift = rise * S
+    top, bot = (rise + 2) * S, 122 * S
+    # The open near end: shadowed ground under the roof, a triangle from the ground edge up to the eave. It is what shows
+    # the pitch, since the camera looks from the near end.
+    paste_col(im, INTERIOR, poly_mask((W, H), [(xg + 2 * S, bot), (xe, bot - lift), (xe, bot)]))
+    # Far (and wide middle) poles hidden under the roof but their feet; the near pole stands in the open end, ground to eave.
+    ys = [top - lift + 7 * S] + ([(top + bot) / 2 - lift] if w > 64 else [])
     for y in ys:
         pole(im, (xe + 1 * S, y), (xe + 1 * S, y + (EAVE_H + POLE_DROP) * S), POLE_W)
+    pole(im, (xe + 1 * S, bot - lift - 2 * S), (xe + 1 * S, bot + 1 * S), POLE_W)
     slope_lengthways(im, xg, xe, top, bot, lift)
-    for y in ys:
+    for y in ys + [bot - lift]:
         forks(im, (xe + 1 * S) / S, y)
     return im
 
@@ -114,11 +126,15 @@ def east(w_long, h_cells_px):
     """Head end left; the slope rests on the ground along the far side (top) and its eave faces the camera."""
     W, H = w_long * S, h_cells_px * S
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ye = (h_cells_px - EAVE_H - POLE_DROP - 2) * S  # full width: the poles stand on the bed's near edge
+    # The eave stands as high above the near edge as the south view's eave does above its ground edge, so the pitch matches.
+    rise = LIFT * h_cells_px // 64
+    ye = (h_cells_px - rise - 2) * S  # full width: the poles stand on the bed's near edge
     x0, x1 = 2 * S, (w_long - 2) * S  # the roof fills the footprint's length
     xs = [x0 / S + 5, x1 / S - 5] + ([w_long / 2] if h_cells_px > 64 else [])
+    # The open side faces the camera: shadowed ground under the roof between the eave and the near edge.
+    paste_col(im, INTERIOR, poly_mask((W, H), [(x0 + S, ye), (x1 - S, ye), (x1 - S, ye + rise * S), (x0 + S, ye + rise * S)]))
     for x in xs:
-        pole(im, (x * S, ye), (x * S, ye + (EAVE_H + POLE_DROP) * S), POLE_W)
+        pole(im, (x * S, ye), (x * S, ye + rise * S), POLE_W)
     roof(im, x0, x1, 2 * S, ye, 3, EAVE_H * S)
     for x in xs:
         forks(im, x, ye)
