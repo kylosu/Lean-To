@@ -53,6 +53,15 @@ The same design F outline, pitch, open near end, poles and forks as the wood lea
 | `WideBrushLeanTo_north.png` | `9B7B02B0ABDD9C48` | `WideLogLeanTo_north.png` | `75B80FFB286B6042` |
 | `WideBrushLeanTo_east.png` | `FB62363B2BCC0799` | `WideLogLeanTo_east.png` | `810820E34CCB3283` |
 
+## Snow overlay (approved)
+
+Snow on the roof, drawn over the lean-to while snow lies on it. Two levels: light snow (depth 0.4 or more) shows patchy drifts thinning toward the eave with the roof showing through; heavy snow (0.75 or more, the game's thick-snow boundary) is a smooth blanket. Melting steps back down the same way. Each tier and size has its own overlays, clipped to its own roof so the snow reaches the eave and the east foot end and never spills past the outline. White snow with a cool blue shadow, light from the upper left.
+
+- **Source:** procedural; the recipe is [`artwork/lean-to/draw_snow.py`](../artwork/lean-to/draw_snow.py), built from the same roof geometry as `draw_f.py` and `draw_tiers.py`.
+- **Export:** `python artwork/lean-to/draw_snow.py <out>`, then copy the 36 PNGs (`<Tier>Snow_Light|Heavy_south|north|east.png`) to `Textures/Things/Building/Furniture/LeanTo/Snow/`.
+- **Approved set:** SHA-256 of the 36 files concatenated in name order (`cat *.png | sha256sum` in that folder), first 16 hex digits: `18076B4AB66BEDAA`.
+- **In-game check:** run `20261208-200459-leanto-snow-s1-62b335bd` (batch `leanto-snow`) shows both levels on every tier and size.
+
 ## Selection and approval
 
 | Date | Piece | Status | Author's words |
@@ -71,5 +80,6 @@ The same design F outline, pitch, open near end, poles and forks as the wood lea
 | 2026-12-08 | Brush lean-to `_south` master, candidate A (leafy boughs; `33C5493B234C0B4F`) | Selected from A, B and C, then redrawn on the wood art's poles and forks; approved at the old pitch, to be redrawn at the new one | "Brush A, log Round A, however the sticks are wrong for some reason? The supports", then "Approve both" |
 | 2026-12-08 | Log lean-to `_south` master, candidate A (round logs; `1060BF06A68D4EB9`) | Selected from A, B and C, then redrawn on the wood art's poles and forks; approved at the old pitch, to be redrawn at the new one | same as above |
 | 2026-12-08 | All twelve brush and log textures at the steeper pitch, hashes above | Approved from the six-view sheet beside the wood set | "Approve all" |
+| 2026-12-08 | Snow overlay, both levels, per tier and size (set `18076B4AB66BEDAA`) | Light = patchy drifts (B), heavy = smooth blanket (A), after the author asked for both and pointed out a bare eave strip on the first shared overlay | "both cant it progress and regress? Also why is the one edge of the south/north facing missing snow?", then "Approve" |
 
 Design D's recipe stays in `artwork/lean-to/draw_views.py` for reference.
