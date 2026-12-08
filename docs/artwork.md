@@ -4,7 +4,15 @@ Follows `E:/Coding/Templates/Steam/rimworld/rimworld-art-guide.md`. The object c
 
 ## Draw layer
 
-`PawnUnused`, above the sleeper, chosen by the author on 2026-12-07 (ticket 04). `drawSize` equals the footprint.
+`PawnUnused`, above the sleeper, chosen by the author on 2026-12-07 (ticket 04).
+
+## Canvas, draw size and offsets (since 2026-12-08)
+
+The south and north textures are taller than the footprint by the roof's rise (64x150 and 128x172), and the east textures longer by the same amount (150x64 and 172x128), so the roof keeps its slanted far edge while its low corner covers the head of the bed. The defs draw each lean-to at 1.2 times that canvas, so beds a little larger than vanilla's stay covered: `drawSize` (1.2,2.8125) for the 1x2 and (2.4,3.225) for the wide, with `drawOffsetSouth`/`North` of 0.20625 (wide 0.4125) cells toward the head and `drawOffsetEast`/`West` of the same size toward the east texture's padded end. The snow overlays take the building's `drawSize` and offsets in code (`SnowOverlays.Make`).
+
+The shade under the roof is translucent (`INTERIOR_ALPHA` 150), so the bed shows through it, and every eave pole runs from the eave to the ground, standing `POLE_OUT` (2.5 px) outside the eave line so the far poles show beside the roof edge. The recipes share these values; `draw_snow.py` reads `LIFT` and `POLE_OUT` from `draw_f.py`.
+
+In-game check: run `20261208-203203-leanto-draworder-s3` (batch `leanto-draworder`) shows every tier and size over its bed in all four rotations.
 
 ## Design F: lengthways thatch slope, full width (approved)
 
@@ -17,19 +25,19 @@ One thatch slope runs the length of the bed. It rests on the ground along one lo
 The colours are fixed: poles in the wood-log hue and dried thatch, with light from the upper left. The ink contour is about 2.5 px on the roof and about 1.5 px on the poles.
 
 - **Source:** procedural, drawn with Pillow at 4x and reduced with Lanczos to 64 px per cell. No image model was used. The recipe is [`artwork/lean-to/draw_f.py`](../artwork/lean-to/draw_f.py), with the shared helpers in `draw_views.py` and `draw_leanto2.py`.
-- **Export:** `python artwork/lean-to/draw_f.py <out>`, then copy the six PNGs to `Textures/Things/Building/Furniture/LeanTo/`.
+- **Export:** `python artwork/lean-to/draw_f.py <out>`, then copy the six PNGs (at the canvas sizes above) to `Textures/Things/Building/Furniture/LeanTo/`.
 - **References:** vanilla `Bedroll_south`, `Bedroll_east`, `BedrollDouble_south` and a male head, extracted with the Templates texture tool into ignored `work/art/ref/`.
 
 Approved textures (SHA-256, first 16 hex digits):
 
 | Texture | Hash |
 | --- | --- |
-| `LeanTo_south.png` | `50277755B74ABDF4` |
-| `LeanTo_north.png` | `F25E2D413DFE3362` |
-| `LeanTo_east.png` | `9886E1F00C07BC46` |
-| `WideLeanTo_south.png` | `F62F606EC40AF61D` |
-| `WideLeanTo_north.png` | `2CD5108D5838FEB4` |
-| `WideLeanTo_east.png` | `F157C33B3C3D0ECF` |
+| `LeanTo_south.png` | `8B7EF245335AB69D` |
+| `LeanTo_north.png` | `0A60520E8FE59749` |
+| `LeanTo_east.png` | `E4BD9E0955810163` |
+| `WideLeanTo_south.png` | `0F909E2D95AD9D40` |
+| `WideLeanTo_north.png` | `43D218721B81256D` |
+| `WideLeanTo_east.png` | `4E62760496080964` |
 
 Opaque roofs (2026-12-08): the straw, seam and furrow strokes were drawn with a partial alpha that replaced the roof's own, so interior roof pixels sat at about 200 to 240 alpha and the bed showed through slightly. The recipes now force the roof body opaque before masking it with the outline. Only the alpha changed: no pixel's transparent or opaque outline moved, and the colours of pixels opaque in both versions differ by at most 11 levels of 255 (mean under 0.25). The wood and log hashes in this file are the new ones; the brush art had no partial strokes, so its six files are byte for byte the same.
 
@@ -46,12 +54,12 @@ The same design F outline, pitch, open near end, poles and forks as the wood lea
 
 | Texture | Hash | Texture | Hash |
 | --- | --- | --- | --- |
-| `BrushLeanTo_south.png` | `979BF6A7246AB890` | `LogLeanTo_south.png` | `9C12C26E8CBF5355` |
-| `BrushLeanTo_north.png` | `0A748A2ECEE63AB2` | `LogLeanTo_north.png` | `15AED4F5E8AB2CC9` |
-| `BrushLeanTo_east.png` | `C42C0400EE79EE37` | `LogLeanTo_east.png` | `5C189341B725BC46` |
-| `WideBrushLeanTo_south.png` | `AD075C7BC1A36C43` | `WideLogLeanTo_south.png` | `3BCA22C15B135058` |
-| `WideBrushLeanTo_north.png` | `9B7B02B0ABDD9C48` | `WideLogLeanTo_north.png` | `75B80FFB286B6042` |
-| `WideBrushLeanTo_east.png` | `FB62363B2BCC0799` | `WideLogLeanTo_east.png` | `810820E34CCB3283` |
+| `BrushLeanTo_south.png` | `390654CF6489BCEA` | `LogLeanTo_south.png` | `F230F94AD15B0E59` |
+| `BrushLeanTo_north.png` | `ACD93E1CC51F6F00` | `LogLeanTo_north.png` | `5B16A83E7ED3317C` |
+| `BrushLeanTo_east.png` | `8DAAF1129338C529` | `LogLeanTo_east.png` | `E359B3A6AB45325A` |
+| `WideBrushLeanTo_south.png` | `9DA10B2138AACA97` | `WideLogLeanTo_south.png` | `9400D1F68FF5A6B7` |
+| `WideBrushLeanTo_north.png` | `3E0964C2B0E5997A` | `WideLogLeanTo_north.png` | `8697AFD2CC5D5BF3` |
+| `WideBrushLeanTo_east.png` | `995F1A2E3AE48AF7` | `WideLogLeanTo_east.png` | `73005BBEF71C55AC` |
 
 ## Snow overlay (approved)
 
@@ -59,7 +67,7 @@ Snow on the roof, drawn over the lean-to while snow lies on it. Two levels: ligh
 
 - **Source:** procedural; the recipe is [`artwork/lean-to/draw_snow.py`](../artwork/lean-to/draw_snow.py), built from the same roof geometry as `draw_f.py` and `draw_tiers.py`.
 - **Export:** `python artwork/lean-to/draw_snow.py <out>`, then copy the 36 PNGs (`<Tier>Snow_Light|Heavy_south|north|east.png`) to `Textures/Things/Building/Furniture/LeanTo/Snow/`.
-- **Approved set:** SHA-256 of the 36 files concatenated in name order (`cat *.png | sha256sum` in that folder), first 16 hex digits: `18076B4AB66BEDAA`.
+- **Approved set:** SHA-256 of the 36 files concatenated in name order (`cat *.png | sha256sum` in that folder), first 16 hex digits: `A78B50440106705E` (since the bed-cover change below; was `18076B4AB66BEDAA`).
 - **In-game check:** run `20261208-200459-leanto-snow-s1-62b335bd` (batch `leanto-snow`) shows both levels on every tier and size.
 
 ## Selection and approval
@@ -81,5 +89,6 @@ Snow on the roof, drawn over the lean-to while snow lies on it. Two levels: ligh
 | 2026-12-08 | Log lean-to `_south` master, candidate A (round logs; `1060BF06A68D4EB9`) | Selected from A, B and C, then redrawn on the wood art's poles and forks; approved at the old pitch, to be redrawn at the new one | same as above |
 | 2026-12-08 | All twelve brush and log textures at the steeper pitch, hashes above | Approved from the six-view sheet beside the wood set | "Approve all" |
 | 2026-12-08 | Snow overlay, both levels, per tier and size (set `18076B4AB66BEDAA`) | Light = patchy drifts (B), heavy = smooth blanket (A), after the author asked for both and pointed out a bare eave strip on the first shared overlay | "both cant it progress and regress? Also why is the one edge of the south/north facing missing snow?", then "Approve" |
+| 2026-12-08 | All eighteen textures and the snow set: translucent shade under the roof, full-length eave poles, a canvas past the head end so the slanted roof covers the bed, drawn at 1.2x (hashes above) | Approved after the in-game draw-order batch; the author rejected a squared-off far edge and suggested the 1.2x scale for larger beds | "The shadow under the lean to isnt a shadow", "the first pole (the bottom one) is long but the other two are very short", "they should cover the top of the beds", "make it keep its original angle on the top side just make it cover the bed", "if we just uniformly scale the artwork by 1.2x it will be fine", then "Approve" |
 
 Design D's recipe stays in `artwork/lean-to/draw_views.py` for reference.

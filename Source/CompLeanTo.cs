@@ -99,18 +99,25 @@ public static class SnowOverlays
             if (def.graphicData?.texPath == null || !def.comps.Any(c => c is CompProperties_LeanTo)) continue;
             // The building's own texture name is the tier and size: ".../WideBrushLeanTo" gives WideBrushLeanToSnow_Light.
             string stem = def.graphicData.texPath.Substring(def.graphicData.texPath.LastIndexOf('/') + 1);
-            var size = new Vector2(def.size.x, def.size.z);
-            map[def] = (Make(stem + "Snow_Light", size), Make(stem + "Snow_Heavy", size));
+            map[def] = (Make(stem + "Snow_Light", def.graphicData), Make(stem + "Snow_Heavy", def.graphicData));
         }
         return map;
     }
 
-    private static Graphic Make(string name, Vector2 drawSize) => new GraphicData
+    // The overlay textures share the building's canvas, which reaches past the footprint's head end, so they take its drawSize
+    // and per-rotation offsets.
+    private static Graphic Make(string name, GraphicData own) => new GraphicData
     {
         texPath = TexturePath + name,
         graphicClass = typeof(Graphic_Multi),
         shaderType = ShaderTypeDefOf.Transparent,
-        drawSize = drawSize,
-        drawOffset = new Vector3(0f, Lift, 0f),
+        drawSize = own.drawSize,
+        drawOffset = own.drawOffset + new Vector3(0f, Lift, 0f),
+        drawOffsetSouth = Lifted(own.drawOffsetSouth),
+        drawOffsetNorth = Lifted(own.drawOffsetNorth),
+        drawOffsetEast = Lifted(own.drawOffsetEast),
+        drawOffsetWest = Lifted(own.drawOffsetWest),
     }.Graphic;
+
+    private static Vector3? Lifted(Vector3? offset) => offset.HasValue ? offset.Value + new Vector3(0f, Lift, 0f) : (Vector3?)null;
 }

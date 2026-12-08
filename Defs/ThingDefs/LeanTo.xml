@@ -57,7 +57,13 @@
     <graphicData>
       <texPath>Things/Building/Furniture/LeanTo/BrushLeanTo</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1,2)</drawSize>
+      <drawSize>(1.2,2.8125)</drawSize>
+      <!-- The texture reaches past the head end by the roof's rise, so the slanted roof still covers the head of the bed. The
+           whole lean-to is drawn 1.2 times its footprint (size and offsets alike) so beds a little larger than vanilla's stay covered. -->
+      <drawOffsetSouth>(0,0,0.20625)</drawOffsetSouth>
+      <drawOffsetNorth>(0,0,0.20625)</drawOffsetNorth>
+      <drawOffsetEast>(0.20625,0,0)</drawOffsetEast>
+      <drawOffsetWest>(-0.20625,0,0)</drawOffsetWest>
     </graphicData>
     <size>(1,2)</size>
     <uiOrder>2005</uiOrder>
@@ -85,7 +91,13 @@
     <graphicData>
       <texPath>Things/Building/Furniture/LeanTo/LeanTo</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1,2)</drawSize>
+      <drawSize>(1.2,2.8125)</drawSize>
+      <!-- The texture reaches past the head end by the roof's rise, so the slanted roof still covers the head of the bed. The
+           whole lean-to is drawn 1.2 times its footprint (size and offsets alike) so beds a little larger than vanilla's stay covered. -->
+      <drawOffsetSouth>(0,0,0.20625)</drawOffsetSouth>
+      <drawOffsetNorth>(0,0,0.20625)</drawOffsetNorth>
+      <drawOffsetEast>(0.20625,0,0)</drawOffsetEast>
+      <drawOffsetWest>(-0.20625,0,0)</drawOffsetWest>
     </graphicData>
     <size>(1,2)</size>
     <uiOrder>2005</uiOrder>
@@ -107,7 +119,13 @@
     <graphicData>
       <texPath>Things/Building/Furniture/LeanTo/WideBrushLeanTo</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(2,2)</drawSize>
+      <drawSize>(2.4,3.225)</drawSize>
+      <!-- The texture reaches past the head end by the roof's rise, so the slanted roof still covers the head of the bed. The
+           whole lean-to is drawn 1.2 times its footprint (size and offsets alike) so beds a little larger than vanilla's stay covered. -->
+      <drawOffsetSouth>(0,0,0.4125)</drawOffsetSouth>
+      <drawOffsetNorth>(0,0,0.4125)</drawOffsetNorth>
+      <drawOffsetEast>(0.4125,0,0)</drawOffsetEast>
+      <drawOffsetWest>(-0.4125,0,0)</drawOffsetWest>
     </graphicData>
     <size>(2,2)</size>
     <uiOrder>2006</uiOrder>
@@ -135,7 +153,13 @@
     <graphicData>
       <texPath>Things/Building/Furniture/LeanTo/WideLeanTo</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(2,2)</drawSize>
+      <drawSize>(2.4,3.225)</drawSize>
+      <!-- The texture reaches past the head end by the roof's rise, so the slanted roof still covers the head of the bed. The
+           whole lean-to is drawn 1.2 times its footprint (size and offsets alike) so beds a little larger than vanilla's stay covered. -->
+      <drawOffsetSouth>(0,0,0.4125)</drawOffsetSouth>
+      <drawOffsetNorth>(0,0,0.4125)</drawOffsetNorth>
+      <drawOffsetEast>(0.4125,0,0)</drawOffsetEast>
+      <drawOffsetWest>(-0.4125,0,0)</drawOffsetWest>
     </graphicData>
     <size>(2,2)</size>
     <uiOrder>2006</uiOrder>
@@ -157,7 +181,13 @@
     <graphicData>
       <texPath>Things/Building/Furniture/LeanTo/LogLeanTo</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1,2)</drawSize>
+      <drawSize>(1.2,2.8125)</drawSize>
+      <!-- The texture reaches past the head end by the roof's rise, so the slanted roof still covers the head of the bed. The
+           whole lean-to is drawn 1.2 times its footprint (size and offsets alike) so beds a little larger than vanilla's stay covered. -->
+      <drawOffsetSouth>(0,0,0.20625)</drawOffsetSouth>
+      <drawOffsetNorth>(0,0,0.20625)</drawOffsetNorth>
+      <drawOffsetEast>(0.20625,0,0)</drawOffsetEast>
+      <drawOffsetWest>(-0.20625,0,0)</drawOffsetWest>
     </graphicData>
     <size>(1,2)</size>
     <uiOrder>2005</uiOrder>
@@ -185,7 +215,13 @@
     <graphicData>
       <texPath>Things/Building/Furniture/LeanTo/WideLogLeanTo</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(2,2)</drawSize>
+      <drawSize>(2.4,3.225)</drawSize>
+      <!-- The texture reaches past the head end by the roof's rise, so the slanted roof still covers the head of the bed. The
+           whole lean-to is drawn 1.2 times its footprint (size and offsets alike) so beds a little larger than vanilla's stay covered. -->
+      <drawOffsetSouth>(0,0,0.4125)</drawOffsetSouth>
+      <drawOffsetNorth>(0,0,0.4125)</drawOffsetNorth>
+      <drawOffsetEast>(0.4125,0,0)</drawOffsetEast>
+      <drawOffsetWest>(-0.4125,0,0)</drawOffsetWest>
     </graphicData>
     <size>(2,2)</size>
     <uiOrder>2006</uiOrder>

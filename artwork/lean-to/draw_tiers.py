@@ -18,7 +18,9 @@ sys.argv = [sys.argv[0], out_dir]
 exec(src)  # S, colours, pole(), forks(), poly_mask(), contour(), paste_col(), lerp(), POLE_W, EAVE_H, POLE_DROP
 OUT = Path(out_dir); OUT.mkdir(parents=True, exist_ok=True)
 LIFT = 22  # px the eave rises above the ground edge at 64 px; must equal draw_f.py's LIFT
-INTERIOR = (44, 32, 20)  # shaded ground in the open end, as draw_f.py
+POLE_OUT = 2.5  # as draw_f.py
+INTERIOR = (20, 14, 8)  # shade on the ground in the open end, as draw_f.py
+INTERIOR_ALPHA = 150
 
 def jit(c, rng, a=10):
     return tuple(max(0, min(255, v + rng.randint(-a, a))) for v in c)
@@ -157,28 +159,30 @@ def roof_tier(layer, xg, xe, top, bot, lift, kind, style):
     layer.alpha_composite(out)
 
 def south(kind, style, w=64):
-    W, H = w * S, 128 * S
+    # The canvas reaches past the footprint's head end by the roof's rise, so the far edge keeps its slant and the roof's
+    # low corner still covers the head of the bed. The defs grow drawSize to match and offset it toward the head.
+    W, H = w * S, (128 + LIFT * w // 64) * S
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     xg, xe = 1 * S, (w - 5) * S
     rise = LIFT * w // 64  # draw_f.south(): same pitch at every width
     lift = rise * S
-    top, bot = (rise + 2) * S, 122 * S
+    top, bot = (rise + 2) * S, (rise + 122) * S
     st = style_for(style, xe - xg, bot - top, w == 64)
     # Supports, open near end and interior are the wood art's exactly (POLE_W, forks(), INTERIOR), so the shared snow overlay
     # and silhouette match across tiers.
-    paste_col(im, INTERIOR, poly_mask((W, H), [(xg + 2 * S, bot), (xe, bot - lift), (xe, bot)]))
+    paste_col(im, INTERIOR, poly_mask((W, H), [(xg + 2 * S, bot), (xe, bot - lift), (xe, bot)]).point(lambda v: v * INTERIOR_ALPHA // 255))
     ys = [top - lift + 7 * S] + ([(top + bot) / 2 - lift] if w > 64 else [])
     for y in ys:
-        pole(im, (xe + 1 * S, y), (xe + 1 * S, y + (EAVE_H + POLE_DROP) * S), POLE_W)
-    pole(im, (xe + 1 * S, bot - lift - 2 * S), (xe + 1 * S, bot + 1 * S), POLE_W)
+        pole(im, (xe + POLE_OUT * S, y - 2 * S), (xe + POLE_OUT * S, y + lift + 1 * S), POLE_W)  # eave to ground, as the near pole
+    pole(im, (xe + POLE_OUT * S, bot - lift - 2 * S), (xe + POLE_OUT * S, bot + 1 * S), POLE_W)
     roof_tier(im, xg, xe, top, bot, lift, kind, st)
     for y in ys + [bot - lift]:
-        forks(im, (xe + 1 * S) / S, y)
+        forks(im, (xe + POLE_OUT * S) / S, y)
     return im
 
 def east(kind, style, w_long, h_px):
     """Head end left, slope on the ground along the far (top) side, eave toward the camera. Geometry of draw_f.east()."""
-    W, H = w_long * S, h_px * S
+    W, H = (w_long + LIFT * h_px // 64) * S, h_px * S  # as draw_f.east()
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     rise = LIFT * h_px // 64  # draw_f.east(): eave as high above the near edge as the south eave above its ground edge
     ye = (h_px - rise - 2) * S
@@ -186,7 +190,7 @@ def east(kind, style, w_long, h_px):
     yb = 2 * S
     eave_h = EAVE_H * S
     xs = [x0 / S + 5, x1 / S - 5] + ([w_long / 2] if h_px > 64 else [])
-    paste_col(im, INTERIOR, poly_mask((W, H), [(x0 + S, ye), (x1 - S, ye), (x1 - S, ye + rise * S), (x0 + S, ye + rise * S)]))
+    paste_col(im, INTERIOR, poly_mask((W, H), [(x0 + S, ye), (x1 - S, ye), (x1 - S, ye + rise * S), (x0 + S, ye + rise * S)]).point(lambda v: v * INTERIOR_ALPHA // 255))
     for x in xs:
         pole(im, (x * S, ye), (x * S, ye + rise * S), POLE_W)
     # Slope in a transposed south frame: virtual x is back-to-eave, virtual y is head-to-foot.
@@ -242,10 +246,10 @@ TIERS = {
 }
 for tier, (kind, st) in TIERS.items():
     views = {
-        f"{tier}LeanTo_south": (south(kind, st, 64), (64, 128)),
-        f"{tier}LeanTo_east": (east(kind, st, 128, 64), (128, 64)),
-        f"Wide{tier}LeanTo_south": (south(kind, st, 128), (128, 128)),
-        f"Wide{tier}LeanTo_east": (east(kind, st, 128, 128), (128, 128)),
+        f"{tier}LeanTo_south": (south(kind, st, 64), (64, 128 + LIFT)),
+        f"{tier}LeanTo_east": (east(kind, st, 128, 64), (128 + LIFT, 64)),
+        f"Wide{tier}LeanTo_south": (south(kind, st, 128), (128, 128 + 2 * LIFT)),
+        f"Wide{tier}LeanTo_east": (east(kind, st, 128, 128), (128 + 2 * LIFT, 128)),
     }
     for name, (big, size) in views.items():
         small = big.resize(size, Image.LANCZOS)

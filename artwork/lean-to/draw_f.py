@@ -27,7 +27,9 @@ OUT = Path(out_dir)
 OUT.mkdir(parents=True, exist_ok=True)
 
 LIFT = 22  # px the eave rises above the ground edge in south/north; chosen by the author over 3, 10 and 16
-INTERIOR = (44, 32, 20)
+INTERIOR = (20, 14, 8)
+POLE_OUT = 2.5  # px the eave poles stand outside the eave line, so the far ones show beside the roof edge
+INTERIOR_ALPHA = 150  # the shade under the roof is translucent, so the bed and sleeper show through it
 
 
 def slope_lengthways(layer, xg, xe, top, bot, lift):
@@ -103,31 +105,34 @@ def slope_lengthways(layer, xg, xe, top, bot, lift):
 
 
 def south(w):
-    W, H = w * S, 128 * S
+    # The canvas reaches past the footprint's head end by the roof's rise, so the far edge keeps its slant and the roof's
+    # low corner still covers the head of the bed. The defs grow drawSize to match and offset it toward the head.
+    W, H = w * S, (128 + LIFT * w // 64) * S
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     # The roof fills the footprint: ground edge on the near side, eave and forks just inside the far side, the slab end at the
     # bottom edge. The near pole stands far enough up that its foot stays on the sprite.
     xg, xe = 1 * S, (w - 5) * S
     rise = LIFT * w // 64  # same pitch at every width: the wide roof rises twice as far over twice the run
     lift = rise * S
-    top, bot = (rise + 2) * S, 122 * S
+    top, bot = (rise + 2) * S, (rise + 122) * S
     # The open near end: shadowed ground under the roof, a triangle from the ground edge up to the eave. It is what shows
     # the pitch, since the camera looks from the near end.
-    paste_col(im, INTERIOR, poly_mask((W, H), [(xg + 2 * S, bot), (xe, bot - lift), (xe, bot)]))
-    # Far (and wide middle) poles hidden under the roof but their feet; the near pole stands in the open end, ground to eave.
+    paste_col(im, INTERIOR, poly_mask((W, H), [(xg + 2 * S, bot), (xe, bot - lift), (xe, bot)]).point(lambda v: v * INTERIOR_ALPHA // 255))
+    # Every pole runs from the eave to the ground: the far (and wide middle) ones alongside the eave edge, the near one in
+    # the open end.
     ys = [top - lift + 7 * S] + ([(top + bot) / 2 - lift] if w > 64 else [])
     for y in ys:
-        pole(im, (xe + 1 * S, y), (xe + 1 * S, y + (EAVE_H + POLE_DROP) * S), POLE_W)
-    pole(im, (xe + 1 * S, bot - lift - 2 * S), (xe + 1 * S, bot + 1 * S), POLE_W)
+        pole(im, (xe + POLE_OUT * S, y - 2 * S), (xe + POLE_OUT * S, y + lift + 1 * S), POLE_W)  # eave to ground, as the near pole
+    pole(im, (xe + POLE_OUT * S, bot - lift - 2 * S), (xe + POLE_OUT * S, bot + 1 * S), POLE_W)
     slope_lengthways(im, xg, xe, top, bot, lift)
     for y in ys + [bot - lift]:
-        forks(im, (xe + 1 * S) / S, y)
+        forks(im, (xe + POLE_OUT * S) / S, y)
     return im
 
 
 def east(w_long, h_cells_px):
     """Head end left; the slope rests on the ground along the far side (top) and its eave faces the camera."""
-    W, H = w_long * S, h_cells_px * S
+    W, H = (w_long + LIFT * h_cells_px // 64) * S, h_cells_px * S  # as long as south's canvas is tall; the extra is empty
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     # The eave stands as high above the near edge as the south view's eave does above its ground edge, so the pitch matches.
     rise = LIFT * h_cells_px // 64
@@ -135,7 +140,7 @@ def east(w_long, h_cells_px):
     x0, x1 = 2 * S, (w_long - 2) * S  # the roof fills the footprint's length
     xs = [x0 / S + 5, x1 / S - 5] + ([w_long / 2] if h_cells_px > 64 else [])
     # The open side faces the camera: shadowed ground under the roof between the eave and the near edge.
-    paste_col(im, INTERIOR, poly_mask((W, H), [(x0 + S, ye), (x1 - S, ye), (x1 - S, ye + rise * S), (x0 + S, ye + rise * S)]))
+    paste_col(im, INTERIOR, poly_mask((W, H), [(x0 + S, ye), (x1 - S, ye), (x1 - S, ye + rise * S), (x0 + S, ye + rise * S)]).point(lambda v: v * INTERIOR_ALPHA // 255))
     for x in xs:
         pole(im, (x * S, ye), (x * S, ye + rise * S), POLE_W)
     roof(im, x0, x1, 2 * S, ye, 3, EAVE_H * S)
@@ -145,10 +150,10 @@ def east(w_long, h_cells_px):
 
 
 views = {
-    "LeanTo_south": (south(64), (64, 128)),
-    "LeanTo_east": (east(128, 64), (128, 64)),
-    "WideLeanTo_south": (south(128), (128, 128)),
-    "WideLeanTo_east": (east(128, 128), (128, 128)),
+    "LeanTo_south": (south(64), (64, 128 + LIFT)),
+    "LeanTo_east": (east(128, 64), (128 + LIFT, 64)),
+    "WideLeanTo_south": (south(128), (128, 128 + 2 * LIFT)),
+    "WideLeanTo_east": (east(128, 128), (128 + 2 * LIFT, 128)),
 }
 for name, (big, size) in views.items():
     small = big.resize(size, Image.LANCZOS)

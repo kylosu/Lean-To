@@ -33,6 +33,7 @@ sys.argv = [sys.argv[0], sys.argv[1] if len(sys.argv) > 1 else "."]
 _src = (HERE / "draw_views.py").read_text(encoding="utf-8")
 exec(_src[: _src.index("OUT = Path(sys.argv[1])")])
 LIFT = int(re.search(r"^LIFT = (\d+)", (HERE / "draw_f.py").read_text(encoding="utf-8"), re.M).group(1))
+POLE_OUT = float(re.search(r"^POLE_OUT = ([\d.]+)", (HERE / "draw_f.py").read_text(encoding="utf-8"), re.M).group(1))
 
 SNOW_LIT = np.array([252, 253, 255], float)
 SNOW_MID = np.array([228, 236, 247], float)
@@ -76,21 +77,21 @@ def erode(mask, px):
 
 def surface_south(w):
     """South view: size, surface polygon, ground-closeness g (1 at the ground edge, 0 at the eave) and the fork positions."""
-    W, H = w * S, 128 * S
+    W, H = w * S, (128 + LIFT * w // 64) * S  # as draw_f.south()
     rise = LIFT * w // 64
     lift = rise * S
-    xg, xe, top, bot = 1 * S, (w - 5) * S, (rise + 2) * S, 122 * S
+    xg, xe, top, bot = 1 * S, (w - 5) * S, (rise + 2) * S, (rise + 122) * S
     surf = [(xg, top), (xe, top - lift), (xe, bot - lift), (xg, bot)]
     xs = np.arange(W)[None, :].repeat(H, 0)
     g = 1 - np.clip((xs - xg) / (xe - xg), 0, 1)
     ys = [top - lift + 7 * S] + ([(top + bot) / 2 - lift] if w > 64 else []) + [bot - lift]
-    forks_at = [((xe + 1 * S) / S, y) for y in ys]
+    forks_at = [((xe + POLE_OUT * S) / S, y) for y in ys]
     return (W, H), surf, g, forks_at
 
 
 def surface_east(w_long, h_px):
     """East view: the roof from the ground edge (top) to the eave line, the whole length to the foot end."""
-    W, H = w_long * S, h_px * S
+    W, H = (w_long + LIFT * h_px // 64) * S, h_px * S  # as draw_f.east()
     rise = LIFT * h_px // 64
     ye = (h_px - rise - 2) * S
     x0, x1 = 2 * S, (w_long - 2) * S
@@ -164,8 +165,9 @@ def build(out_dir, tex_dir):
     for prefix, _ in TIERS:
         for wide in (False, True):
             w = 128 if wide else 64
-            for view, (fn, size) in {"south": (lambda w=w: surface_south(w), (w, 128)),
-                                     "east": (lambda w=w: surface_east(128, 128 if wide else 64), (128, 128 if wide else 64))}.items():
+            grow = LIFT * w // 64
+            for view, (fn, size) in {"south": (lambda w=w: surface_south(w), (w, 128 + grow)),
+                                     "east": (lambda w=w: surface_east(128, 128 if wide else 64), (128 + grow, 128 if wide else 64))}.items():
                 sz, surf, g, forks_at = fn()
                 tex = Image.open(tex_dir / f"{tier_tex(prefix, wide, view)}.png").convert("RGBA")
                 tier_alpha = np.asarray(tex.getchannel("A"))
@@ -213,7 +215,7 @@ def sheet(result, tex_dir, out_path):
     font = ImageFont.load_default()
     views = ("south", "north", "east")
     states = (None, "Light", "Heavy")
-    cell, label_w, top = 266, 150, 50
+    cell, label_w, top = 350, 150, 50
     rows = [(prefix, name, wide) for prefix, name in TIERS for wide in (False, True)]
     sh = Image.new("RGBA", (label_w + 9 * cell, top + len(rows) * cell), ground + (255,))
     d = ImageDraw.Draw(sh)

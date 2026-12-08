@@ -60,15 +60,16 @@ public sealed class DrawOrderBatch : LeanToBatch
         ctx.Map.mapDrawer.RegenerateEverythingNow();
     }
 
-    // Grows the drawn art by the given number of cells on every side without touching the footprint.
-    private static string SetOverhang(BatchContext ctx, float cells)
+    // Grows the shipped art by the given number of cells on every side without touching the footprint. The shipped drawSize
+    // already reaches past the head end, so 0 restores it rather than shrinking the art to the footprint.
+    private static string SetOverhang(BatchContext ctx, float cells, Dictionary<string, Vector2> shipped)
     {
         var seen = new List<string>();
         foreach (var name in new[] { Lean, Wide })
         {
             var def = Kit.Def(name);
             var gd = def.graphicData;
-            gd.drawSize = new Vector2(def.Size.x + 2 * cells, def.Size.z + 2 * cells);
+            gd.drawSize = shipped[name] + new Vector2(2 * cells, 2 * cells);
             Traverse.Create(gd).Field("cachedGraphic").SetValue(null);
             def.graphic = gd.Graphic;
             foreach (var t in ctx.Map.listerThings.AllThings.Where(t => t.def == def))
@@ -253,14 +254,14 @@ public sealed class DrawOrderBatch : LeanToBatch
                 yield return Wait.Until(() => sleepers.All(LeanToKit.Asleep), 1500, () => { foreach (var k in keeps) k(); });
                 foreach (var oh in new[] { 0.25f, 0.5f })
                 {
-                    c.Observe($"graphic-drawSize-{oh:0.00}", SetOverhang(ctx, oh));
+                    c.Observe($"graphic-drawSize-{oh:0.00}", SetOverhang(ctx, oh, savedSizes));
                     foreach (var (name, layer) in Options)
                     {
                         SetLayer(ctx, layer);
                         foreach (var w in Shoot(ctx, $"{name}-overhang-{oh:0.00}", new IntVec3(origin.x + 12, 0, origin.z + 10), written)) yield return w;
                     }
                 }
-                SetOverhang(ctx, 0f);
+                SetOverhang(ctx, 0f, savedSizes);
                 SetLayer(ctx, savedLayer);
                 foreach (var p in sleepers.Concat(new[] { n, so })) if (!p.Destroyed) p.Destroy();
                 Wipe();
