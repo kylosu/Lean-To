@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using HarmonyLib;
 using RimWorld;
 using RimWorldDevTests;
 using Verse;
+using Verse.AI;
 
 namespace LeanTo.DevTests;
 
@@ -218,6 +220,13 @@ public sealed class PlacementBatch : LeanToBatch
             var cellD = origin + new IntVec3(3, 0, 6);             // wide lean-to over a double bed, uninstall then reinstall
             var worker = Kit.Worker(ctx, origin + new IntVec3(5, 0, -4), WorkTypeDefOf.Construction, SkillDefOf.Construction);
             PlacementKit.ProvideWood(ctx, origin + new IntVec3(5, 0, -3), 450);
+            PlacementKit.ProvideOtherCosts(ctx, origin + new IntVec3(5, 0, -3), Kit.Def("Bed"), ThingDefOf.WoodLog, 1);
+            // A work-role mod (Work Roles, in the author's full list) answers GetPriority from its own roles and gave the builder
+            // Construction 0, so it idled. The builder stands in for a colonist whose role includes building.
+            if (worker.workSettings.GetPriority(WorkTypeDefOf.Construction) == 0)
+                ctx.Setup("Another mod reports the builder's Construction priority as 0; a test-only postfix on Pawn_WorkSettings.GetPriority reports 1 for this pawn only");
+            WorkPriorityOverride.Install(worker, WorkTypeDefOf.Construction);
+            Traverse.Create(worker.workSettings).Field("workGiversDirty").SetValue(true);
             yield return Wait.Ticks(2);
 
             var leanA = PlacementKit.SpawnLeanTo(ctx, Lean, cellA, Rot4.South);
@@ -240,9 +249,28 @@ public sealed class PlacementBatch : LeanToBatch
             var stages = new List<string>();
             string Signature() => string.Join("+", cellB.GetThingList(map).Where(t => t.def.category is ThingCategory.Building or ThingCategory.Ethereal).Select(t => t.def.defName).OrderBy(n => n));
             string last = null;
-            Action track = () => { var sig = Signature(); if (sig != last) { stages.Add(sig); last = sig; } };
+            // Only when the worker idles with work pending; in a vanilla game it never does, so nothing is ordered.
+            int orders = 0;
+            var prioritize = PlacementKit.PrioritizeWhenIdle(worker, area, () => orders++);
+            Action track = () => { prioritize(); var sig = Signature(); if (sig != last) { stages.Add(sig); last = sig; } };
             var built = Wait.Until(() => BedAt(cellA) != null && LeanAt(cellB) != null, 14000, track);
             yield return built;
+            // When the colonist leaves a job unfinished, the game's own verdict on each blueprint or frame says why.
+            string Why(IntVec3 cell)
+            {
+                var parts = new List<string>();
+                foreach (var t in cell.GetThingList(map).Where(t => t is Blueprint || t is Frame).ToList())
+                {
+                    JobFailReason.Clear();
+                    bool can = GenConstruct.CanConstruct(t, worker, true, false);
+                    var blocker = GenConstruct.FirstBlockingThing(t, worker);
+                    string frame = t is Frame f ? $", materials {(f.IsCompleted() ? "complete" : "missing " + string.Join(", ", f.TotalMaterialCost().Where(c => f.ThingCountNeeded(c.thingDef) > 0).Select(c => $"{f.ThingCountNeeded(c.thingDef)} {c.thingDef.defName}")))}, work left {f.WorkLeft:F0}" : "";
+                    parts.Add($"{t.def.defName}: can construct {can}{(JobFailReason.HaveReason ? " (" + JobFailReason.Reason + ")" : "")}, blocker {blocker?.def.defName ?? "none"}, forbidden {t.IsForbidden(worker)}{frame}");
+                }
+                return parts.Count == 0 ? "nothing pending" : string.Join("; ", parts);
+            }
+            if (built.TimedOut)
+                ctx.Setup($"Build wait timed out; worker job {worker.CurJobDef?.defName ?? "none"}, construction priority {worker.workSettings?.GetPriority(WorkTypeDefOf.Construction)}, skill {worker.skills?.GetSkill(SkillDefOf.Construction)?.Level}; bed cell: {Why(cellA)}; lean-to cell: {Why(cellB)}");
 
             if (ctx.Applies(BedUnder))
             {
@@ -278,7 +306,7 @@ public sealed class PlacementBatch : LeanToBatch
                 {
                     map.designationManager.AddDesignation(new Designation(bed, DesignationDefOf.Deconstruct));
                     ctx.Setup("Developer designated the bed for deconstruction; the colonist does it");
-                    var gone = Wait.Until(() => BedAt(cellB) == null, 8000);
+                    var gone = Wait.Until(() => BedAt(cellB) == null, 8000, prioritize);
                     yield return gone;
                     rb.Step(!gone.TimedOut, "the colonist deconstructed the bed");
                     rb.Step(LeanAt(cellB) != null && LeanAt(cellB).Spawned, "the lean-to is still standing over the empty cell");
@@ -295,7 +323,7 @@ public sealed class PlacementBatch : LeanToBatch
                 ctx.Setup($"Developer spawned a double bed and a wide lean-to at {cellD}; the uninstall and the reinstall are done by the colonist");
                 map.designationManager.AddDesignation(new Designation(wideLean, DesignationDefOf.Uninstall));
                 MinifiedThing MiniNear() => map.listerThings.AllThings.OfType<MinifiedThing>().FirstOrDefault(m => m.InnerThing?.def == wideLean.def);
-                var mini = Wait.Until(() => MiniNear() != null, 8000);
+                var mini = Wait.Until(() => MiniNear() != null, 8000, prioritize);
                 yield return mini;
                 ri.Step(!mini.TimedOut && !wideLean.Spawned, "the colonist uninstalled the wide lean-to into a minified item");
                 var packed = MiniNear();
@@ -307,7 +335,7 @@ public sealed class PlacementBatch : LeanToBatch
                     if (report.Accepted)
                     {
                         GenConstruct.PlaceBlueprintForInstall(packed, cellD, map, Rot4.South, Faction.OfPlayer);
-                        var back = Wait.Until(() => LeanAtWide(map, cellD) != null, 12000);
+                        var back = Wait.Until(() => LeanAtWide(map, cellD) != null, 12000, prioritize);
                         yield return back;
                         ri.Step(!back.TimedOut, "the colonist reinstalled the wide lean-to");
                         ri.Step(doubleBed.Spawned && LeanAtWide(map, cellD) != null, "the double bed and the wide lean-to stand together again");
@@ -315,6 +343,9 @@ public sealed class PlacementBatch : LeanToBatch
                     ri.Conclude();
                 }
             }
+            WorkPriorityOverride.Remove();
+            if (orders > 0)
+                ctx.Setup($"The builder idled with work pending, so the test prioritized the job {orders} time(s), as the player's right-click Prioritize does");
         }
 
         // ---- a colonist asleep in a double bed under a wide lean-to --------------------------------------------------------

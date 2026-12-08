@@ -39,5 +39,12 @@ public sealed class ModHarness : HarnessSettings
 
     public override IEnumerable<Batch> CreateBatches() => Found();
 
+    // Test-only patches outlive a batch that stops early, so take them off here too.
+    public override void OnBatchEnd()
+    {
+        WorkPriorityOverride.Remove();
+        AmbientOverride.Remove();
+    }
+
     public override IEnumerable<string> RunAll => Found().Where(b => b.InRunAll).Select(b => b.Id);
 }
