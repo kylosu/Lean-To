@@ -1,8 +1,8 @@
-"""Brush and log lean-to views, approved _south masters 2026-12-08 (tickets 12 and 13). Same geometry, poles, forks, light
+"""Brush and log lean-to views, approved _south masters 2026-12-08 (tickets 12 and 13). Same geometry (design F's steep pitch), poles, forks, light
 and camera as draw_f.py (the wood art); only the roof differs: brush is overlapping leafy boughs, log is round logs laid
 along the slope with bark and ring ends.
 Outputs per tier (Brush / Log): <Tier>LeanTo_south / _north (south mirrored) / _east, Wide<Tier>LeanTo_south / _north / _east.
-The 1x2 _south output must stay pixel-identical to the approved masters.
+The roof body is painted square and sheared with the slope, so the looks match the approved masters but not pixel for pixel.
 East views are drawn by painting the south roof body in a transposed frame (ground edge to eave becomes back to eave, head
 to foot stays left to right), then masking it with draw_f's east roof outline.
 Usage: python draw_tiers.py <out_dir>"""
@@ -17,6 +17,8 @@ src = src[: src.index("OUT = Path(sys.argv[1])")]
 sys.argv = [sys.argv[0], out_dir]
 exec(src)  # S, colours, pole(), forks(), poly_mask(), contour(), paste_col(), lerp(), POLE_W, EAVE_H, POLE_DROP
 OUT = Path(out_dir); OUT.mkdir(parents=True, exist_ok=True)
+LIFT = 22  # px the eave rises above the ground edge at 64 px; must equal draw_f.py's LIFT
+INTERIOR = (44, 32, 20)  # shaded ground in the open end, as draw_f.py
 
 def jit(c, rng, a=10):
     return tuple(max(0, min(255, v + rng.randint(-a, a))) for v in c)
@@ -98,11 +100,16 @@ def style_for(style, across, along, w64):
 
 def tier_body(W, H, xg, xe, top, bot, lift, end, kind, style):
     """Roof body in the south frame (ground edge xg, eave xe, head top, foot bot), with ground-edge darkening and the near end."""
-    body = (body_brush if kind == "brush" else body_log)(W, H, xg, xe, top, bot, lift, style)
+    # Painted square to the sprite (lift 0), then sheared so its courses and falloff rise with the eave like the outline,
+    # as draw_f.py does for the wood thatch.
+    body = (body_brush if kind == "brush" else body_log)(W, H, xg, xe, top, bot, 0, style)
     ge = Image.new("L", (W, H), 0); gd = ImageDraw.Draw(ge)
     for i in range(int(8 * S)):
         gd.line([(xg + i, 0), (xg + i, H)], fill=int(190 * (1 - i / (8 * S)) ** 1.5))
     gdk = Image.new("RGBA", (W, H), (30, 22, 10, 0)); gdk.putalpha(ge); body.alpha_composite(gdk)
+    if lift:
+        k = lift / (xe - xg)
+        body = body.transform(body.size, Image.AFFINE, (1, 0, 0, k, 1, -k * xg), resample=Image.BICUBIC)
     em = poly_mask((W, H), end)
     if kind == "brush":
         paste_col(body, (52, 54, 28), em)  # shaded underside of the bough bundle
@@ -152,14 +159,19 @@ def south(kind, style, w=64):
     W, H = w * S, 128 * S
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     xg, xe = 1 * S, (w - 5) * S
-    lift = 3 * S; top, bot = 4 * S, 119 * S
-    ys = [top - lift + 7 * S, H - (EAVE_H + POLE_DROP + 2) * S] + ([(top + bot) / 2 - lift] if w > 64 else [])
+    rise = LIFT * w // 64  # draw_f.south(): same pitch at every width
+    lift = rise * S
+    top, bot = (rise + 2) * S, 122 * S
     st = style_for(style, xe - xg, bot - top, w == 64)
-    # Supports are the wood art's exactly (POLE_W, forks()), so the shared snow overlay and silhouette match across tiers.
+    # Supports, open near end and interior are the wood art's exactly (POLE_W, forks(), INTERIOR), so the shared snow overlay
+    # and silhouette match across tiers.
+    paste_col(im, INTERIOR, poly_mask((W, H), [(xg + 2 * S, bot), (xe, bot - lift), (xe, bot)]))
+    ys = [top - lift + 7 * S] + ([(top + bot) / 2 - lift] if w > 64 else [])
     for y in ys:
         pole(im, (xe + 1 * S, y), (xe + 1 * S, y + (EAVE_H + POLE_DROP) * S), POLE_W)
+    pole(im, (xe + 1 * S, bot - lift - 2 * S), (xe + 1 * S, bot + 1 * S), POLE_W)
     roof_tier(im, xg, xe, top, bot, lift, kind, st)
-    for y in ys:
+    for y in ys + [bot - lift]:
         forks(im, (xe + 1 * S) / S, y)
     return im
 
@@ -167,13 +179,15 @@ def east(kind, style, w_long, h_px):
     """Head end left, slope on the ground along the far (top) side, eave toward the camera. Geometry of draw_f.east()."""
     W, H = w_long * S, h_px * S
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ye = (h_px - EAVE_H - POLE_DROP - 2) * S
+    rise = LIFT * h_px // 64  # draw_f.east(): eave as high above the near edge as the south eave above its ground edge
+    ye = (h_px - rise - 2) * S
     x0, x1 = 2 * S, (w_long - 2) * S
     yb = 2 * S
     eave_h = EAVE_H * S
     xs = [x0 / S + 5, x1 / S - 5] + ([w_long / 2] if h_px > 64 else [])
+    paste_col(im, INTERIOR, poly_mask((W, H), [(x0 + S, ye), (x1 - S, ye), (x1 - S, ye + rise * S), (x0 + S, ye + rise * S)]))
     for x in xs:
-        pole(im, (x * S, ye), (x * S, ye + (EAVE_H + POLE_DROP) * S), POLE_W)
+        pole(im, (x * S, ye), (x * S, ye + rise * S), POLE_W)
     # Slope in a transposed south frame: virtual x is back-to-eave, virtual y is head-to-foot.
     end_h = 6 * S
     xr = x1 - end_h  # the log or bough ends fill the last 6 px at the foot end
@@ -194,9 +208,6 @@ def east(kind, style, w_long, h_px):
     vend = [(yb, xr), (ye, xr), (ye, xr + end_h), (yb, xr + end_h * 0.5)]
     vbody = tier_body(H, W, yb, ye, x0, xr, 0, vend, kind, st)
     body = vbody.transpose(Image.TRANSPOSE)
-    # Soft ground shadow under the eave
-    sh = poly_mask((W, H), [(x0 + 4 * S, ye), (x1 + 3 * S, ye), (x1 + 2 * S, ye + eave_h + 12 * S), (x0 + 6 * S, ye + eave_h + 12 * S)], blur=5 * S)
-    shadow = Image.new("RGBA", (W, H), (20, 14, 8, 0)); shadow.putalpha(sh.point(lambda v: v * 95 // 255)); im.alpha_composite(shadow)
     # Eave band: the slope's near edge, in the tier's underside colour.
     if kind == "brush":
         band = lerp((70, 78, 36), (40, 44, 22), 0.0)
