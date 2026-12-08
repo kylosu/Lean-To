@@ -19,7 +19,7 @@ namespace LeanTo.DevTests;
 /// </summary>
 public sealed class DrawOrderBatch : LeanToBatch
 {
-    private const string Shots = "leanto.draworder.rotations", Walk = "leanto.draworder.walk", Overhang = "leanto.draworder.overhang";
+    private const string Shots = "leanto.draworder.rotations", Walk = "leanto.draworder.walk", Overhang = "leanto.draworder.overhang", Tiers = "leanto.draworder.tiers";
     private const string Lean = "LeanTo_LeanTo", Wide = "LeanTo_WideLeanTo";
     private const float CameraSize = 11f;     // the closest zoom the game offers by default: about 49 px per cell at 1080p
 
@@ -32,7 +32,11 @@ public sealed class DrawOrderBatch : LeanToBatch
         new PlannedCase(Shots, Levels.Evidence, "both draw options are captured over every bed type, all four rotations, with sleepers and neighbouring furniture"),
         new PlannedCase(Walk, Levels.Evidence, "both draw options are captured with pawns walking across a lean-to and standing beside it"),
         new PlannedCase(Overhang, Levels.Evidence, "both draw options are captured with the art overhanging the footprint, over neighbouring furniture and pawns"),
+        new PlannedCase(Tiers, Levels.Evidence, "brush, wood and log lean-tos of both sizes are captured over beds with sleepers in all four rotations, at the shipped draw order"),
     };
+
+    private static readonly string[] SingleTiers = { "LeanTo_BrushLeanTo", "LeanTo_LeanTo", "LeanTo_LogLeanTo" };
+    private static readonly string[] WideTiers = { "LeanTo_WideBrushLeanTo", "LeanTo_WideLeanTo", "LeanTo_WideLogLeanTo" };
 
     private static readonly (string name, AltitudeLayer layer)[] Options =
     {
@@ -263,6 +267,41 @@ public sealed class DrawOrderBatch : LeanToBatch
             }
             c.Step(written.Count >= 18, $"{written.Count} screenshots written in total");
             c.Observe("files", string.Join(", ", written.Select(Path.GetFileName)));
+            c.Conclude();
+
+            // ---- tiers: brush, wood and log of both sizes at the shipped draw order, one capture per rotation ------------------
+            c = ctx.Begin(Tiers);
+            int tierShots = 0;
+            foreach (var rot in Rots)
+            {
+                var sleepers = new List<(Pawn pawn, Building_Bed bed)>();
+                for (int i = 0; i < 3; i++)
+                {
+                    var spot = new IntVec3(origin.x + 3 + i * 8, 0, origin.z + 13);
+                    var bed = (Building_Bed)PlacementKit.SpawnBed(ctx, singles[i], spot, rot);
+                    spawned.Add(bed);
+                    spawned.Add(PlacementKit.SpawnLeanTo(ctx, SingleTiers[i], spot, rot));
+                    sleepers.Add((LeanToKit.Sleeper(ctx, bed.GetSleepingSlotPos(0)), bed));
+
+                    var dspot = new IntVec3(origin.x + 3 + i * 8, 0, origin.z + 5);
+                    var dbed = (Building_Bed)PlacementKit.SpawnBed(ctx, doubles[i], dspot, rot);
+                    spawned.Add(dbed);
+                    spawned.Add(PlacementKit.SpawnLeanTo(ctx, WideTiers[i], dspot, rot));
+                    for (int s = 0; s < dbed.SleepingSlotsCount; s++) sleepers.Add((LeanToKit.Sleeper(ctx, dbed.GetSleepingSlotPos(s)), dbed));
+                }
+                var keeps = sleepers.Select(s => LeanToKit.KeepAsleep(s.pawn, s.bed, default)).ToList();
+                var all = sleepers.Select(s => s.pawn).ToList();
+                var asleep = Wait.Until(() => all.All(LeanToKit.Asleep), 1500, () => { foreach (var k in keeps) k(); });
+                yield return asleep;
+                c.Observe("asleep-" + rot, asleep.TimedOut ? "timed out: " + all.Count(LeanToKit.Asleep) + "/" + all.Count : "all " + all.Count);
+                int before = written.Count;
+                foreach (var w in Shoot(ctx, $"tiers-rot-{rot}", new IntVec3(origin.x + 11, 0, origin.z + 9), written)) yield return w;
+                if (written.Count > before) tierShots++;
+                foreach (var p in all) if (!p.Destroyed) p.Destroy();
+                Wipe();
+                yield return Wait.Ticks(2);
+            }
+            c.Step(tierShots == 4, $"{tierShots} of 4 tier screenshots were written");
             c.Conclude();
         }
         finally
