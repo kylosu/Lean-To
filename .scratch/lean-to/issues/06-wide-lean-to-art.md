@@ -1,7 +1,7 @@
 # 06: Wide lean-to art (2x2)
 
 Type: build
-Status: ready-for-agent
+Status: done
 Blocked by: 05
 Recommended model: sonnet
 
@@ -21,3 +21,7 @@ From the [spec](../spec.md), section "Artwork":
 - The in-game look is checked once with the approved textures loaded.
 
 ## Comments
+
+### 2026-12-08 completion
+
+Design F (a lengthways thatch slope along one long side, eave on forked poles) replaced the placeholder in all three views. The author selected it after design D and asked for the roof to run lengthways, then approved all six textures with "Approve F" after the in-game review (run 20261207-193848-leanto-draworder-s1-39b0a571). Hashes, recipe and approval are in [docs/artwork.md](../../../docs/artwork.md). The art is procedural (Pillow), not from an image model. Not done: a review sheet on snow, and dedicated menu icons (the resolved def icon is used).

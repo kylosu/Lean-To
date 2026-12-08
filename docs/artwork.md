@@ -6,7 +6,7 @@ Follows `E:/Coding/Templates/Steam/rimworld/rimworld-art-guide.md`. The object c
 
 `PawnUnused`, above the sleeper, chosen by the author on 2026-12-07 (ticket 04). `drawSize` equals the footprint.
 
-## Design F: lengthways thatch slope (current)
+## Design F: lengthways thatch slope (approved)
 
 One thatch slope runs the length of the bed. It rests on the ground along one long side and is raised on forked poles along an eave over the bed. It covers about half the bed's width, so the sleeper on the open side stays visible. On the wide lean-to it covers one of the two sleepers.
 - **South and north:** the slope lies along the left side. The north view uses the same drawing as south.
@@ -19,7 +19,7 @@ The colours are fixed: poles in the wood-log hue and dried thatch, with light fr
 - **Export:** `python artwork/lean-to/draw_f.py <out>`, then copy the six PNGs to `Textures/Things/Building/Furniture/LeanTo/`.
 - **References:** vanilla `Bedroll_south`, `Bedroll_east`, `BedrollDouble_south` and a male head, extracted with the Templates texture tool into ignored `work/art/ref/`.
 
-Candidate textures, not yet approved (SHA-256, first 16 hex digits):
+Approved textures (SHA-256, first 16 hex digits):
 
 | Texture | Hash |
 | --- | --- |
@@ -38,5 +38,6 @@ In-game check: run `20261207-193848-leanto-draworder-s1-39b0a571` (batch `leanto
 | --- | --- | --- | --- |
 | 2026-12-07 | Lean-to `_south`, design D (short roof across the head end) | Selected from D and E, then superseded | "D: short roof" |
 | 2026-12-07 | Lean-to, design F (lengthways slope) | Selected over D after the author asked for a lengthways roof | "maybe it should be lengthways not sideways", then "Lengthways F" |
+| 2026-12-08 | All six textures, design F, hashes above | Approved after the in-game review sheet | "Approve F" |
 
 Design D's recipe stays in `artwork/lean-to/draw_views.py` for reference.
