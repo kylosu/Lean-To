@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
 
-  <!-- What both sizes share. Non-edifice so it can sit over a bed or sleeping spot; PawnUnused draws the roof over the sleeping
+  <!-- One Architect button per size, holding brush, wood and log in that order (the order the defs load below). -->
+  <DesignatorDropdownGroupDef>
+    <defName>LeanTo_LeanToGroup</defName>
+    <label>lean-to</label>
+  </DesignatorDropdownGroupDef>
+  <DesignatorDropdownGroupDef>
+    <defName>LeanTo_WideLeanToGroup</defName>
+    <label>wide lean-to</label>
+  </DesignatorDropdownGroupDef>
+
+  <!-- What every lean-to shares. Non-edifice so it can sit over a bed or sleeping spot; PawnUnused draws the roof over the sleeping
        pawn (LayingPawn), as the author chose in ticket 04, so the art keeps the sleeper's head area open. FurnitureBase makes it Furniture and minifiable. -->
   <ThingDef ParentName="FurnitureBase" Name="LeanTo_LeanToBase" Abstract="True">
     <!-- A vanilla class, so a saved lean-to names no Lean-To class and removing the mod logs only vanilla's missing-def errors (ticket 09).
@@ -39,6 +49,35 @@
 
   <!-- uiOrder 2005 and 2006 put both right after the sleeping spots (2000) and before the beds (2010 and up). -->
   <ThingDef ParentName="LeanTo_LeanToBase">
+    <defName>LeanTo_BrushLeanTo</defName>
+    <label>brush lean-to</label>
+    <description>A flimsy shelter of leafy boughs and brush laid over a few poles, built over a bed or a sleeping spot. Anyone asleep under it doesn't feel like they slept outside, and it keeps off a little of the cold and heat. It burns easily.</description>
+    <graphicData>
+      <texPath>Things/Building/Furniture/LeanTo/LeanTo</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1,2)</drawSize>
+      <color>(0.62,0.74,0.42)</color>
+    </graphicData>
+    <size>(1,2)</size>
+    <uiOrder>2005</uiOrder>
+    <designatorDropdown>LeanTo_LeanToGroup</designatorDropdown>
+    <statBases>
+      <MaxHitPoints>40</MaxHitPoints>
+      <WorkToBuild>250</WorkToBuild>
+      <Mass>4</Mass>
+      <Flammability>1.4</Flammability>
+    </statBases>
+    <costList>
+      <WoodLog>10</WoodLog>
+    </costList>
+    <comps Inherit="False">
+      <li Class="LeanTo.CompProperties_LeanTo">
+        <insulationC>3</insulationC>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="LeanTo_LeanToBase">
     <defName>LeanTo_LeanTo</defName>
     <label>lean-to</label>
     <description>A shelter of poles and a wooden roof, built over a bed or a sleeping spot. Anyone asleep under it doesn't feel like they slept outside.</description>
@@ -49,6 +88,7 @@
     </graphicData>
     <size>(1,2)</size>
     <uiOrder>2005</uiOrder>
+    <designatorDropdown>LeanTo_LeanToGroup</designatorDropdown>
     <statBases>
       <MaxHitPoints>80</MaxHitPoints>
       <WorkToBuild>600</WorkToBuild>
@@ -57,6 +97,35 @@
     <costList>
       <WoodLog>25</WoodLog>
     </costList>
+  </ThingDef>
+
+  <ThingDef ParentName="LeanTo_LeanToBase">
+    <defName>LeanTo_WideBrushLeanTo</defName>
+    <label>wide brush lean-to</label>
+    <description>A flimsy shelter of leafy boughs and brush laid over a few poles, built over a double bed or a double sleeping spot. Anyone asleep under it doesn't feel like they slept outside, and it keeps off a little of the cold and heat. It burns easily.</description>
+    <graphicData>
+      <texPath>Things/Building/Furniture/LeanTo/WideLeanTo</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(2,2)</drawSize>
+      <color>(0.62,0.74,0.42)</color>
+    </graphicData>
+    <size>(2,2)</size>
+    <uiOrder>2006</uiOrder>
+    <designatorDropdown>LeanTo_WideLeanToGroup</designatorDropdown>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <WorkToBuild>400</WorkToBuild>
+      <Mass>7</Mass>
+      <Flammability>1.4</Flammability>
+    </statBases>
+    <costList>
+      <WoodLog>15</WoodLog>
+    </costList>
+    <comps Inherit="False">
+      <li Class="LeanTo.CompProperties_LeanTo">
+        <insulationC>3</insulationC>
+      </li>
+    </comps>
   </ThingDef>
 
   <ThingDef ParentName="LeanTo_LeanToBase">
@@ -70,6 +139,7 @@
     </graphicData>
     <size>(2,2)</size>
     <uiOrder>2006</uiOrder>
+    <designatorDropdown>LeanTo_WideLeanToGroup</designatorDropdown>
     <statBases>
       <MaxHitPoints>120</MaxHitPoints>
       <WorkToBuild>900</WorkToBuild>
@@ -78,6 +148,64 @@
     <costList>
       <WoodLog>40</WoodLog>
     </costList>
+  </ThingDef>
+
+  <ThingDef ParentName="LeanTo_LeanToBase">
+    <defName>LeanTo_LogLeanTo</defName>
+    <label>log lean-to</label>
+    <description>A sturdy shelter of split logs on stout poles, built over a bed or a sleeping spot. Anyone asleep under it doesn't feel like they slept outside, and it keeps off much of the cold and heat.</description>
+    <graphicData>
+      <texPath>Things/Building/Furniture/LeanTo/LeanTo</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1,2)</drawSize>
+      <color>(0.62,0.46,0.34)</color>
+    </graphicData>
+    <size>(1,2)</size>
+    <uiOrder>2005</uiOrder>
+    <designatorDropdown>LeanTo_LeanToGroup</designatorDropdown>
+    <statBases>
+      <MaxHitPoints>160</MaxHitPoints>
+      <WorkToBuild>1200</WorkToBuild>
+      <Mass>16</Mass>
+      <Flammability>0.8</Flammability>
+    </statBases>
+    <costList>
+      <WoodLog>50</WoodLog>
+    </costList>
+    <comps Inherit="False">
+      <li Class="LeanTo.CompProperties_LeanTo">
+        <insulationC>8</insulationC>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="LeanTo_LeanToBase">
+    <defName>LeanTo_WideLogLeanTo</defName>
+    <label>wide log lean-to</label>
+    <description>A sturdy shelter of split logs on stout poles, built over a double bed or a double sleeping spot. Anyone asleep under it doesn't feel like they slept outside, and it keeps off much of the cold and heat.</description>
+    <graphicData>
+      <texPath>Things/Building/Furniture/LeanTo/WideLeanTo</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(2,2)</drawSize>
+      <color>(0.62,0.46,0.34)</color>
+    </graphicData>
+    <size>(2,2)</size>
+    <uiOrder>2006</uiOrder>
+    <designatorDropdown>LeanTo_WideLeanToGroup</designatorDropdown>
+    <statBases>
+      <MaxHitPoints>240</MaxHitPoints>
+      <WorkToBuild>1800</WorkToBuild>
+      <Mass>28</Mass>
+      <Flammability>0.8</Flammability>
+    </statBases>
+    <costList>
+      <WoodLog>80</WoodLog>
+    </costList>
+    <comps Inherit="False">
+      <li Class="LeanTo.CompProperties_LeanTo">
+        <insulationC>8</insulationC>
+      </li>
+    </comps>
   </ThingDef>
 
 </Defs>
