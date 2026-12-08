@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -18,6 +19,9 @@ public static class RemovalProbe
 
     private static readonly string save = Arg("removalProbeSave");
     private static readonly string output = Arg("removalProbeOut");
+    // -removalProbeWithLeanTo=1: Lean-To stays active, to check that an older save still loads and its lean-tos still cover.
+    private static readonly bool withLeanTo = Arg("removalProbeWithLeanTo") == "1";
+    private static string coverAtLoad = "not observed";
 
     static RemovalProbe()
     {
@@ -40,6 +44,24 @@ public static class RemovalProbe
 
     private static void Check(StringBuilder sb, bool holds, string what) => sb.AppendLine((holds ? "PASS " : "FAIL ") + what);
 
+    private static List<Thing> LeanTos(Map map) => map.listerThings.AllThings.Where(t => t.def.defName.StartsWith("LeanTo_")).ToList();
+
+    /// <summary>On the first playing frame, before anyone wakes and walks off: is each sleeper on a lean-to covered? Lean-To's own
+    /// check is called by reflection, as the probe can't reference a mod that is absent in removal mode.</summary>
+    internal static void ObserveCoverAtLoad()
+    {
+        if (!withLeanTo) return;
+        var map = Find.Maps.FirstOrDefault(m => m.IsPlayerHome) ?? Find.CurrentMap;
+        var isCovered = GenTypes.GetTypeInAnyAssembly("LeanTo.LeanToCover")?.GetMethod("IsCovered");
+        if (map == null || isCovered == null)
+        {
+            coverAtLoad = "no map or no LeanTo.LeanToCover.IsCovered";
+            return;
+        }
+        var under = map.mapPawns.FreeColonistsSpawned.Where(p => LeanTos(map).Any(l => l.OccupiedRect().Contains(p.Position))).ToList();
+        coverAtLoad = $"{under.Count} on lean-tos, covered: " + string.Join(", ", under.Select(p => p.LabelShort + "=" + isCovered.Invoke(null, new object[] { p })));
+    }
+
     internal static void Report(int ranTicks, string note)
     {
         var sb = new StringBuilder();
@@ -48,10 +70,26 @@ public static class RemovalProbe
         sb.AppendLine("ticksRun: " + ranTicks);
         sb.AppendLine("activeMods: " + string.Join(", ", ModsConfig.ActiveModsInLoadOrder.Select(m => m.PackageId)));
         var map = Find.Maps.FirstOrDefault(m => m.IsPlayerHome) ?? Find.CurrentMap;
+        sb.AppendLine("mode: " + (withLeanTo ? "with Lean-To" : "Lean-To removed"));
         Check(sb, map != null && ranTicks >= RunTicks, $"the save loaded and ran {RunTicks} ticks");
-        if (map != null)
+        var messages = Log.Messages.ToList();
+        var errors = messages.Where(m => m.type == LogMessageType.Error).ToList();
+        if (map != null && withLeanTo)
         {
-            var leftovers = map.listerThings.AllThings.Where(t => t.def.defName.StartsWith("LeanTo_")).ToList();
+            var leanTos = LeanTos(map);
+            sb.AppendLine("lean-tos: " + string.Join(", ", leanTos.Select(t => $"{t.def.defName} ({t.GetType().FullName})")));
+            Check(sb, leanTos.Count >= 2, "both lean-tos are back");
+            sb.AppendLine("cover at load: " + coverAtLoad);
+            Check(sb, coverAtLoad.StartsWith("2 on lean-tos") && !coverAtLoad.Contains("False"), "both sleepers on the lean-tos are covered");
+            string marker = "LeanTo_InspectLine".Translate("§").ToString().Split('§')[0];
+            var lineCounts = leanTos.Select(t => (t.GetInspectString() ?? "").Split('\n').Count(l => l.Contains(marker))).ToList();
+            Check(sb, lineCounts.Count > 0 && lineCounts.All(n => n == 1), "each lean-to's inspect pane shows its line once (" + string.Join(", ", lineCounts) + ")");
+            Check(sb, errors.Count == 0, "no errors in the log");
+        }
+        else if (map != null)
+        {
+            Check(sb, !errors.Any(e => System.Text.RegularExpressions.Regex.IsMatch(e.text, @"\bLeanTo\.[A-Za-z]")), "no error names a Lean-To class (only its defs)");
+            var leftovers = LeanTos(map);
             Check(sb, leftovers.Count == 0, "no lean-to thing is left on the map");
             var beds = map.listerBuildings.allBuildingsColonist.OfType<Building_Bed>().ToList();
             sb.AppendLine("beds: " + string.Join(", ", beds.Select(b => b.def.defName)));
@@ -61,8 +99,6 @@ public static class RemovalProbe
             foreach (var pawn in colonists)
                 sb.AppendLine($"  colonist {pawn.LabelShort}: job {pawn.CurJobDef?.defName ?? "none"}");
         }
-        var messages = Log.Messages.ToList();
-        var errors = messages.Where(m => m.type == LogMessageType.Error).ToList();
         sb.AppendLine($"log: {errors.Count} errors, {messages.Count(m => m.type == LogMessageType.Warning)} warnings");
         foreach (var m in messages.Where(m => m.type != LogMessageType.Message))
         {
@@ -95,6 +131,7 @@ public class RemovalProbeComponent : GameComponent
         if (startTick < 0)
         {
             startTick = Find.TickManager.TicksGame;
+            RemovalProbe.ObserveCoverAtLoad();
             Find.TickManager.CurTimeSpeed = TimeSpeed.Superfast;
         }
         int ran = Find.TickManager.TicksGame - startTick;

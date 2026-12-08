@@ -1,6 +1,9 @@
 """Load a Lean-To save with Lean-To removed and report what the map kept.
 
-  python tools/removal-check/removal_check.py [<save.rws>] [--timeout 600]
+  python tools/removal-check/removal_check.py [<save.rws>] [--timeout 600] [--with-leanto]
+
+With --with-leanto, Lean-To stays active (deploy it first): the probe checks that an older save still loads, its lean-tos
+still cover their sleepers and the log has no errors.
 
 With no save named, it takes the newest save the leanto-saves batch archived. Adapted from Spearfishing's
 tools/removal-check (same author). The harness can't do this: its runner ships inside Lean-To. Instead this builds a tiny developer-only probe mod, installs
@@ -59,6 +62,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("save", type=Path, nargs="?")
     parser.add_argument("--timeout", type=int, default=600)
+    parser.add_argument("--with-leanto", action="store_true", help="keep Lean-To active instead of removing it")
     args = parser.parse_args()
     if args.save is None:
         saves = sorted((HARNESS_USERDATA / "LeanToTests").rglob("*.rws"), key=lambda f: f.stat().st_mtime)
@@ -89,7 +93,8 @@ def main():
         version = ET.parse(player_config).getroot().findtext("version")
         lines += [f"  <version>{version}</version>"] if version else []
     lines += ["  <activeMods>"]
-    lines += [f"    <li>{m}</li>" for m in MODS] + ["  </activeMods>", "  <knownExpansions>"]
+    mods = MODS[:2] + ["kylemhb.leanto"] + MODS[2:] if args.with_leanto else MODS
+    lines += [f"    <li>{m}</li>" for m in mods] + ["  </activeMods>", "  <knownExpansions>"]
     lines += [f"    <li>{e}</li>" for e in known_expansions()] + ["  </knownExpansions>", "</ModsConfigData>"]
     (userdata / "Config/ModsConfig.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
     shutil.copy2(args.save, userdata / "Saves" / args.save.name)
@@ -103,7 +108,7 @@ def main():
         (PROBE_MOD / "About").mkdir(parents=True)
         shutil.copy2(HERE / "About.xml", PROBE_MOD / "About/About.xml")
         shutil.copytree(WORK / "probe/1.7", PROBE_MOD / "1.7")
-        command = [str(GAME / "RimWorld.exe"), f"-savedatafolder={userdata}", f"-removalProbeSave={args.save.stem}", f"-removalProbeOut={report}"]
+        command = [str(GAME / "RimWorld.exe"), f"-savedatafolder={userdata}", f"-removalProbeSave={args.save.stem}", f"-removalProbeOut={report}"] + (["-removalProbeWithLeanTo=1"] if args.with_leanto else [])
         print("launching:", " ".join(command), flush=True)
         process = subprocess.Popen(command)
         deadline = time.time() + args.timeout
