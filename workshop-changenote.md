@@ -1,0 +1,1 @@
+0.1.0: First release. Adds brush, plain and log lean-tos in single and wide sizes, built over a bed, a sleeping spot or bare ground. A pawn asleep under one doesn't get the Slept outside thought and handles 3, 5 or 8°C more cold and heat. Snow settles on the roofs, and the mod comes in English, Simplified Chinese and Russian.

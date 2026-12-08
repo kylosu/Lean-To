@@ -26,7 +26,7 @@ The minimum comfortable temperature breakdown shows "Sleeping under a lean-to: -
 
 ## Installation
 
-Subscribe on the Steam Workshop, or copy this folder into `RimWorld/Mods`. Enable Harmony first, then Lean-To.
+Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3853053398), or copy this folder into `RimWorld/Mods`. Enable Harmony first, then Lean-To.
 
 ## Building from source
 
