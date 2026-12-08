@@ -1,10 +1,10 @@
 """Render About/Preview.png, the Workshop preview and in-game mod list image, from the leanto-campfire still.
 
 Usage:
-  python tools/workshop-preview.py [still.png]
+  python tools/workshop-preview.py [still.png [out.png]]
 
-The forest camp at night fills the frame: a lit campfire with a sleeper under a lean-to on either side and a muffalo asleep
-above it. The title and subtitle sit over a darkened band at the bottom. The still comes from
+The snowy forest camp at night fills the frame: a lit campfire with a brush lean-to on its left, a wide log lean-to on its right
+and a muffalo asleep above it. The title and subtitle sit over a darkened band at the bottom. The still comes from
 `python tools/leanto_test.py run leanto-campfire --seed 1`, copied to work/campfire/campfire.png.
 """
 import sys
@@ -14,7 +14,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 STILL = Path(sys.argv[1]) if __name__ == "__main__" and len(sys.argv) > 1 else ROOT / "work" / "campfire" / "campfire.png"
-OUT = ROOT / "About" / "Preview.png"
+# A candidate goes elsewhere first, so the approved preview is only replaced once the author approves the new one.
+OUT = Path(sys.argv[2]) if __name__ == "__main__" and len(sys.argv) > 2 else ROOT / "About" / "Preview.png"
 TILE = ROOT / "work" / "preview-tile.png"
 FONT = Path("E:/Coding/Rimworld/Configurable Quality/artifacts/steam-page-mockup/RimWordFont.ttf")
 W, H = 1280, 720
@@ -62,9 +63,14 @@ def lettering(img, xy, text, size, fill, stroke=STROKE):
     draw.text(xy, text, font=fnt, fill=fill, stroke_width=stroke, stroke_fill=INK, anchor="ls")
 
 
+def compose(still):
+    """A capture as the preview: scaled to the frame, shaded and titled."""
+    img = Image.open(still).convert("RGBA").crop(SCENE_BOX).resize((W, H), Image.LANCZOS)
+    return titled(shaded(img)).convert("RGB")
+
+
 def main():
-    img = Image.open(STILL).convert("RGBA").crop(SCENE_BOX).resize((W, H), Image.LANCZOS)
-    img = titled(shaded(img)).convert("RGB")
+    img = compose(STILL)
     img.save(OUT, optimize=True)
     if OUT.stat().st_size > LIMIT:
         img.quantize(256, method=Image.Quantize.MEDIANCUT).save(OUT, optimize=True)

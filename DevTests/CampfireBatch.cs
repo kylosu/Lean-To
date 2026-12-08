@@ -10,9 +10,11 @@ using Verse.AI;
 namespace LeanTo.DevTests;
 
 /// <summary>
-/// Workshop preview and GIF scene: a forest camp at night with a lit campfire, a sleeping spot under a lean-to on either side
-/// of it (beds upright, each lean-to open toward the fire), both sleepers asleep, and a muffalo asleep, roped just above the fire. Takes one still to the run's evidence folder; with --record it then holds
-/// the scene at normal speed for the clip. Outside run-all; it checks no behaviour.
+/// Workshop preview and GIF scene: a snowy forest camp at night with a lit campfire, a brush lean-to over a sleeping spot on its left
+/// and a wide log lean-to over a double sleeping spot on its right (beds upright, each lean-to open toward the fire), all three
+/// sleepers asleep, and a muffalo asleep, roped just above the fire. Takes one still to the run's evidence folder, then one
+/// lossless still per flame state for the animated preview; with --record it then holds the scene at normal speed for the clip.
+/// Outside run-all; it checks no behaviour.
 /// </summary>
 public sealed class CampfireBatch : LeanToBatch
 {
@@ -21,6 +23,10 @@ public sealed class CampfireBatch : LeanToBatch
     private const float StillSize = 4.6f;    // the still shows a little more forest round the camp
     private const float Hour = 22.5f;
     private const double ClipSeconds = 10;
+    private const float GroundSnow = 0.9f;     // heavy snow (CompLeanTo.HeavySnowDepth is 0.75), on the ground and the wide log roof
+    private const float LightRoofSnow = 0.55f; // light snow on the brush roof (between LightSnowDepth 0.4 and heavy)
+    private const int FlameStates = 12;      // the animated preview's loop: twelve flame states, three seconds at normal speed
+    private const int FlameTicks = 15;        // the campfire's flame changes state every 15 ticks (measured in the old clip)
 
     public override string Id => "leanto-campfire";
     public override bool InRunAll => false;
@@ -116,13 +122,20 @@ public sealed class CampfireBatch : LeanToBatch
         var c = ctx.Begin(Scene);
         try
         {
-            // Natural ground with a light dusting of snow, and trees round the clearing so it reads as a forest camp.
+            // Natural ground under deep snow, and trees round the clearing so it reads as a forest camp in winter.
             foreach (var cell in area.ExpandedBy(12).Cells)
-                if (cell.InBounds(map)) map.snowGrid.SetDepth(cell, 0.45f);
+                if (cell.InBounds(map)) map.snowGrid.SetDepth(cell, GroundSnow);
+            // The quickstart's crates, gear and rock chunks scattered in the woods, and any stray animal, would show in the frame.
+            // No scene pawn has spawned yet.
+            var loose = area.ExpandedBy(12).Cells.Where(cell => cell.InBounds(map))
+                .SelectMany(cell => cell.GetThingList(map)).Where(t => t.def.category is ThingCategory.Item or ThingCategory.Pawn)
+                .Distinct().ToList();
+            foreach (var t in loose) t.Destroy();
             int trees = Forest(ctx, area);
-            c.Setup($"Developer dusted the ground with snow and planted {trees} grown trees round the clearing");
+            c.Setup($"Developer covered the ground in snow ({GroundSnow:0.00} deep), removed {loose.Count} loose things ({string.Join(", ", loose.Select(t => t.def.defName).Distinct())}) and planted {trees} grown trees round the clearing");
             map.mapDrawer.RegenerateEverythingNow();
-            ShowcaseBatch.SnowFalling(map);
+            // No falling snow: the preview's stills can't animate it, and frozen flakes read as specks. The runner keeps the
+            // weather clear; the snow lies on the ground and roofs only.
             ShowcaseBatch.SetNight(map, Hour);
             yield return Wait.Frames(6);
 
@@ -132,19 +145,33 @@ public sealed class CampfireBatch : LeanToBatch
             fuel?.Refuel(fuel.Props.fuelCapacity);
             c.Observe("fire", fuel == null ? "no fuel comp" : $"fuel {fuel.Fuel:0}");
 
-            // An upright sleeping spot on each side, each under a lean-to facing the same way. The south view opens to the right
-            // and the north view (south mirrored) to the left, so both shelters open toward the fire.
-            var sides = new[] { (cell: fire + new IntVec3(-2, 0, 0), rot: Rot4.South), (cell: fire + new IntVec3(2, 0, -1), rot: Rot4.North) };
+            // The new tiers either side of the fire, each under one of the two snow overlays: a brush lean-to with light snow
+            // over a sleeping spot on the left, a wide log lean-to with heavy snow over a double sleeping spot on the right. The
+            // south view opens to the right and the north view (south mirrored) to the left, so both shelters open toward the fire.
+            var sides = new[]
+            {
+                (cell: fire + new IntVec3(-2, 0, 0), rot: Rot4.South, bed: "SleepingSpot", leanTo: "LeanTo_BrushLeanTo", snow: LightRoofSnow),
+                (cell: fire + new IntVec3(2, 0, -1), rot: Rot4.North, bed: "DoubleSleepingSpot", leanTo: "LeanTo_WideLogLeanTo", snow: GroundSnow),
+            };
             var sleepers = new List<Pawn>();
             var keeps = new List<System.Action>();
-            foreach (var (cell, rot) in sides)
+            var shelters = new List<Thing>();
+            foreach (var (cell, rot, bedDef, leanTo, snow) in sides)
             {
-                var bed = (Building_Bed)PlacementKit.SpawnBed(ctx, "SleepingSpot", cell, rot);
-                PlacementKit.SpawnLeanTo(ctx, "LeanTo_LeanTo", cell, rot);
-                var p = LeanToKit.Sleeper(ctx, bed.GetSleepingSlotPos(0));
-                sleepers.Add(p);
-                keeps.Add(LeanToKit.KeepAsleep(p, bed, default));
-                c.Observe("shelter " + rot, $"{GenAdj.OccupiedRect(cell, rot, new IntVec2(1, 2))}");
+                // The roof's snow level follows the deepest snow under it, read at spawn, so set it first.
+                foreach (var under in GenAdj.OccupiedRect(cell, rot, DefDatabase<ThingDef>.GetNamed(leanTo).size)) map.snowGrid.SetDepth(under, snow);
+                var bed = (Building_Bed)PlacementKit.SpawnBed(ctx, bedDef, cell, rot);
+                var shelter = PlacementKit.SpawnLeanTo(ctx, leanTo, cell, rot);
+                shelters.Add(shelter);
+                for (int slot = 0; slot < bed.SleepingSlotsCount; slot++)
+                {
+                    var p = LeanToKit.Sleeper(ctx, bed.GetSleepingSlotPos(slot));
+                    // Owners, so the double spot's two sleepers each take their own slot instead of contending for one.
+                    bed.CompAssignableToPawn?.TryAssignPawn(p);
+                    sleepers.Add(p);
+                    keeps.Add(LeanToKit.KeepAsleep(p, bed, default));
+                }
+                c.Observe("shelter " + leanTo, $"{shelter.OccupiedRect()}, {bed.SleepingSlotsCount} sleeper(s)");
             }
 
             // The muffalo is roped just above the fire and asleep on its side, like a pack animal settled for the night.
@@ -168,7 +195,7 @@ public sealed class CampfireBatch : LeanToBatch
             Undergrowth(ctx, area, fire);
             var asleep = Wait.Until(() => sleepers.All(LeanToKit.Asleep), 1500, () => { foreach (var k in keeps) k(); });
             yield return asleep;
-            c.Observe("asleep", asleep.TimedOut ? "timed out" : "both");
+            c.Observe("asleep", asleep.TimedOut ? "timed out" : "all");
             map.mapDrawer.RegenerateEverythingNow();
             yield return Wait.Frames(10);
 
@@ -178,6 +205,39 @@ public sealed class CampfireBatch : LeanToBatch
             var stillCentre = fire.ToVector3Shifted() + new UnityEngine.Vector3(0f, 0f, -1.0f);
             foreach (var w in ShowcaseBatch.Shoot(ctx, "campfire", stillCentre, written, StillSize)) yield return w;
             c.Observe("still", string.Join(", ", written.Select(Path.GetFileName)));
+
+            // The animated preview's flame: paused, the game clock stepped one flame state at a time, a lossless still of each.
+            // Nothing else ticks while paused, so only the flame changes between them (a recorded clip is too lossy for it).
+            Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+            int flameStart = Find.TickManager.TicksGame;
+            var flames = new List<string>();
+            for (int i = 0; i < FlameStates; i++)
+            {
+                Find.TickManager.DebugSetTicksGame(flameStart + i * FlameTicks);
+                foreach (var w in ShowcaseBatch.Shoot(ctx, $"flame-{i:00}", stillCentre, flames, StillSize)) yield return w;
+            }
+            c.Observe("flame", $"{flames.Count} of {FlameStates} flame stills, {FlameTicks} ticks apart");
+
+            // The same camp without snow, for the animated preview's other half: the snow cleared, the sky clear, the roofs'
+            // overlays updated (their level is otherwise checked on the rare tick, which doesn't run while paused). The clock is
+            // stepped through the same flame states, so the flame matches across the transition.
+            foreach (var cell in area.ExpandedBy(12).Cells)
+                if (cell.InBounds(map)) map.snowGrid.SetDepth(cell, 0f);
+            var wm = map.weatherManager;
+            Traverse.Create(wm).Field("curWeather").SetValue(WeatherDefOf.Clear);
+            Traverse.Create(wm).Field("lastWeather").SetValue(WeatherDefOf.Clear);
+            foreach (var shelter in shelters) shelter.TryGetComp<CompLeanTo>()?.CompTickRare();
+            map.mapDrawer.RegenerateEverythingNow();
+            yield return Wait.Frames(10);
+            Find.TickManager.DebugSetTicksGame(flameStart);
+            foreach (var w in ShowcaseBatch.Shoot(ctx, "campfire-clear", stillCentre, written, StillSize)) yield return w;
+            var clearFlames = new List<string>();
+            for (int i = 0; i < FlameStates; i++)
+            {
+                Find.TickManager.DebugSetTicksGame(flameStart + i * FlameTicks);
+                foreach (var w in ShowcaseBatch.Shoot(ctx, $"clear-flame-{i:00}", stillCentre, clearFlames, StillSize)) yield return w;
+            }
+            c.Observe("clear", $"{clearFlames.Count} of {FlameStates} flame stills without snow; roofs {string.Join(", ", shelters.Select(s => s.TryGetComp<CompLeanTo>()?.Level))}");
 
             if (RunRecording.Enabled)
             {
@@ -195,7 +255,8 @@ public sealed class CampfireBatch : LeanToBatch
                 }
                 c.Observe("clip", $"{ClipSeconds:0} s at normal speed");
             }
-            c.Step(written.Count == 1, $"{written.Count} of 1 still written");
+            c.Step(written.Count == 2 && flames.Count == FlameStates && clearFlames.Count == FlameStates,
+                $"{written.Count} of 2 stills and {flames.Count + clearFlames.Count} of {2 * FlameStates} flame stills written");
             c.Conclude();
         }
         finally
