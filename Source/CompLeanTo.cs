@@ -22,11 +22,6 @@ public class CompLeanTo : ThingComp
     /// <summary>Snow depth at which a cell counts as snowy. Vanilla snow shows from about this depth.</summary>
     public const float SnowDepth = 0.4f;
 
-    // Just above the building's own altitude (AltInc is 0.0385), so the overlay draws over the roof and under whatever is next up.
-    private const float OverlayLift = 0.0096f;
-    private const string OverlayPath = "Things/Building/Furniture/LeanTo/Snow/";
-    private static Graphic narrowOverlay, wideOverlay;
-
     // Not saved: recomputed on spawn, and kept current by the rare tick.
     private bool snowy;
 
@@ -50,7 +45,7 @@ public class CompLeanTo : ThingComp
 
     public override void PostPrintOnto(SectionLayer layer)
     {
-        if (snowy) OverlayFor(parent.def).Print(layer, parent, 0f);
+        if (snowy) SnowOverlays.For(parent.def).Print(layer, parent, 0f);
     }
 
     private bool AnyCellSnowy()
@@ -63,15 +58,30 @@ public class CompLeanTo : ThingComp
         return false;
     }
 
-    // One overlay per size, shared by every tier. Graphic_Multi mirrors east for west, as the building's own graphic does.
-    private static Graphic OverlayFor(ThingDef def) => def.size.x >= 2 ? wideOverlay ??= MakeOverlay("WideLeanToSnow", def.size) : narrowOverlay ??= MakeOverlay("LeanToSnow", def.size);
+}
 
-    private static Graphic MakeOverlay(string name, IntVec2 size) => new GraphicData
+/// <summary>
+/// The snow overlay graphics: one per size, shared by every tier. Built at startup on the main thread, as vanilla requires of a
+/// class holding graphics. Graphic_Multi mirrors east for west, as the building's own graphic does.
+/// </summary>
+[StaticConstructorOnStartup]
+public static class SnowOverlays
+{
+    // Just above the building's own altitude (AltInc is 0.0385), so the overlay draws over the roof and under whatever is next up.
+    private const float Lift = 0.0096f;
+    private const string Path = "Things/Building/Furniture/LeanTo/Snow/";
+
+    private static readonly Graphic Narrow = Make("LeanToSnow", new Vector2(1f, 2f));
+    private static readonly Graphic Wide = Make("WideLeanToSnow", new Vector2(2f, 2f));
+
+    public static Graphic For(ThingDef def) => def.size.x >= 2 ? Wide : Narrow;
+
+    private static Graphic Make(string name, Vector2 drawSize) => new GraphicData
     {
-        texPath = OverlayPath + name,
+        texPath = Path + name,
         graphicClass = typeof(Graphic_Multi),
         shaderType = ShaderTypeDefOf.Transparent,
-        drawSize = new Vector2(size.x, size.z),
-        drawOffset = new Vector3(0f, OverlayLift, 0f),
+        drawSize = drawSize,
+        drawOffset = new Vector3(0f, Lift, 0f),
     }.Graphic;
 }
