@@ -16,7 +16,17 @@ public sealed class PlacementBatch : LeanToBatch
     private const string Canary = P + "canary", Architect = P + "architect-order", Ground = P + "ground-all-rotations",
         OverBeds = P + "over-beds-all-rotations", Rejects = P + "rejects", BedUnder = P + "bed-built-under-lean-to",
         LeanOver = P + "lean-to-built-over-bed", RemoveBed = P + "bed-removed-lean-to-stays", Reinstall = P + "uninstall-reinstall",
-        WideSleep = P + "wide-sleep";
+        WideSleep = P + "wide-sleep", TierDefs = P + "tier-defs", TierDropdowns = P + "tier-dropdowns", TierOnTier = P + "tier-over-tier",
+        TierOverBeds = P + "tier-over-beds";
+
+    // Ticket 11: every tier of each size, in the order the Architect dropdown shows them, with the spec's cost, work, HP and flammability.
+    private static readonly string[] Small = { "LeanTo_BrushLeanTo", "LeanTo_LeanTo", "LeanTo_LogLeanTo" };
+    private static readonly string[] Large = { "LeanTo_WideBrushLeanTo", "LeanTo_WideLeanTo", "LeanTo_WideLogLeanTo" };
+    private static readonly (string def, int wood, float work, float hp, float flam, float insulation)[] Tiers =
+    {
+        ("LeanTo_BrushLeanTo", 10, 250, 40, 1.4f, 3), ("LeanTo_LeanTo", 25, 600, 80, 1f, 5), ("LeanTo_LogLeanTo", 50, 1200, 160, 0.8f, 8),
+        ("LeanTo_WideBrushLeanTo", 15, 400, 60, 1.4f, 3), ("LeanTo_WideLeanTo", 40, 900, 120, 1f, 5), ("LeanTo_WideLogLeanTo", 80, 1800, 240, 0.8f, 8),
+    };
 
     private const string Lean = "LeanTo_LeanTo", Wide = "LeanTo_WideLeanTo";
 
@@ -35,6 +45,10 @@ public sealed class PlacementBatch : LeanToBatch
         new PlannedCase(LeanOver, Levels.PlayerWorkflow, "a lean-to built by a colonist over a standing bed: both stand"),
         new PlannedCase(RemoveBed, Levels.PlayerWorkflow, "deconstructing the bed leaves the lean-to standing"),
         new PlannedCase(Reinstall, Levels.PlayerWorkflow, "a wide lean-to over a double bed is uninstalled and reinstalled over the bed by a colonist"),
+        new PlannedCase(TierDefs, Levels.Mechanical, "the brush and log tiers of both sizes have the spec's wood cost, work, hit points, flammability and insulation, no research, the place worker; wood is unchanged"),
+        new PlannedCase(TierDropdowns, Levels.Mechanical, "Architect > Furniture has two dropdown buttons (lean-to, wide lean-to), each holding brush, wood and log in that order"),
+        new PlannedCase(TierOnTier, Levels.PlayerWorkflow, "every tier of either size is rejected over a standing lean-to of any tier, with the lean-to message"),
+        new PlannedCase(TierOverBeds, Levels.PlayerWorkflow, "each tier is accepted over a built bed of its size (bed or double bed) in every rotation"),
         new PlannedCase(WideSleep, Levels.PlayerWorkflow, "asleep in a double bed under a wide lean-to: no Slept outside, no Slept on ground; an open double bed gives Slept outside"),
     };
 
@@ -207,6 +221,91 @@ public sealed class PlacementBatch : LeanToBatch
                 .Where(seen.ContainsKey).Select(k => seen[k]).Distinct().Count();
             j.Step(distinct == 3, "partial overlap, rotation and lean-to on lean-to give three different messages");
             j.Conclude();
+        }
+
+        // ---- tiers (ticket 11) ---------------------------------------------------------------------------------------------
+        if (ctx.Applies(TierDefs))
+        {
+            var t = ctx.Begin(TierDefs);
+            foreach (var (name, wood, work, hp, flam, ins) in Tiers)
+            {
+                var d = Kit.DefOrNull(name);
+                t.Step(d != null, $"{name} is loaded");
+                if (d == null) continue;
+                string got = $"{d.costList?.Count} cost lines, {d.costList?.FirstOrDefault()?.count} {d.costList?.FirstOrDefault()?.thingDef.defName}, work {d.GetStatValueAbstract(StatDefOf.WorkToBuild)}, hp {d.GetStatValueAbstract(StatDefOf.MaxHitPoints)}, flammability {d.GetStatValueAbstract(StatDefOf.Flammability)}, insulation {LeanToCover.Props(d)?.insulationC}";
+                t.Expect(name, $"1 cost lines, {wood} WoodLog, work {work}, hp {hp}, flammability {flam}, insulation {ins}").Observe(name, got);
+                t.Step(d.costList?.Count == 1 && d.costList[0].thingDef == ThingDefOf.WoodLog && d.costList[0].count == wood, $"{name} costs {wood} wood logs");
+                t.Step(d.GetStatValueAbstract(StatDefOf.WorkToBuild) == work && d.GetStatValueAbstract(StatDefOf.MaxHitPoints) == hp, $"{name}: work {work}, {hp} hit points");
+                t.Step(Kit.Near(d.GetStatValueAbstract(StatDefOf.Flammability), flam, 0.001f), $"{name}: flammability {flam}");
+                t.Step(LeanToCover.Props(d)?.insulationC == ins, $"{name}: insulation {ins} C");
+                t.Step(d.comps.Count(cp => cp is CompProperties_LeanTo) == 1, $"{name} has exactly one lean-to comp");
+                t.Step(d.Minifiable && !d.building.isEdifice && (d.researchPrerequisites == null || d.researchPrerequisites.Count == 0), $"{name}: uninstallable, not an edifice, no research");
+                t.Step(d.PlaceWorkers?.Any(w => w.GetType().Name == "PlaceWorker_LeanTo") == true, $"{name} has the lean-to place worker");
+                t.Step(d.size == (Large.Contains(name) ? new IntVec2(2, 2) : new IntVec2(1, 2)), $"{name} has its size's footprint");
+            }
+            t.Conclude();
+        }
+
+        if (ctx.Applies(TierDropdowns))
+        {
+            var a = ctx.Begin(TierDropdowns);
+            var furniture = DefDatabase<DesignationCategoryDef>.GetNamed("Furniture").AllResolvedDesignators;
+            var drops = furniture.OfType<Designator_Dropdown>()
+                .Select(dd => dd.Elements.OfType<Designator_Build>().Select(b => b.PlacingDef.defName).ToList())
+                .Where(l => l.Any(n => n.StartsWith("LeanTo_"))).ToList();
+            string Show(List<string> l) => string.Join(" > ", l);
+            a.Expect("dropdowns", string.Join(" | ", new[] { Show(Small.ToList()), Show(Large.ToList()) }));
+            a.Observe("dropdowns", string.Join(" | ", drops.Select(Show)));
+            a.Step(drops.Count == 2, "two lean-to dropdown buttons");
+            a.Step(drops.Any(l => l.SequenceEqual(Small)), "one holds brush, wood, log lean-to in that order");
+            a.Step(drops.Any(l => l.SequenceEqual(Large)), "one holds brush, wood, log wide lean-to in that order");
+            a.Step(!furniture.OfType<Designator_Build>().Any(b => b.PlacingDef.defName.StartsWith("LeanTo_")), "no lean-to also appears as a loose Furniture entry");
+            a.Conclude();
+        }
+
+        if (ctx.Applies(TierOnTier))
+        {
+            var j = ctx.Begin(TierOnTier);
+            var all = Small.Concat(Large).ToArray();
+            var failures = new List<string>();
+            string want = "LeanTo_PlaceOverLeanTo".Translate().ToString();
+            foreach (var standing in all)
+            {
+                PlacementKit.Clear(ctx, fixtureZone);
+                PlacementKit.SpawnLeanTo(ctx, standing, fixture, Rot4.South);
+                foreach (var placing in all)
+                {
+                    var r = PlacementKit.CanPlace(ctx, placing, fixture, Rot4.South);
+                    if (r.Accepted || (placing != standing && r.Reason != want)) failures.Add($"{placing} over {standing}: {PlacementKit.Describe(r)}");
+                }
+            }
+            PlacementKit.Clear(ctx, fixtureZone);
+            ctx.Setup($"Developer spawned each of the six lean-tos at {fixture} in turn and asked vanilla's placement check for all six over it ({all.Length * all.Length} checks)");
+            j.Expect("failures", "none").Observe("failures", failures.Count == 0 ? "none" : string.Join("; ", failures.Take(6)));
+            j.Step(failures.Count == 0, "every tier over every tier, same size or not, is rejected (the lean-to message, or vanilla's own for an identical def)");
+            j.Conclude();
+        }
+
+        if (ctx.Applies(TierOverBeds))
+        {
+            var o = ctx.Begin(TierOverBeds);
+            var failures = new List<string>();
+            int checks = 0;
+            foreach (var rot in PlacementKit.Rotations)
+                foreach (var (bed, tiers) in new[] { ("Bed", Small), ("DoubleBed", Large) })
+                    foreach (var tier in tiers)
+                    {
+                        PlacementKit.Clear(ctx, fixtureZone);
+                        PlacementKit.SpawnBed(ctx, bed, fixture, rot);
+                        var r = PlacementKit.CanPlace(ctx, tier, fixture, rot);
+                        checks++;
+                        if (!r.Accepted) failures.Add($"{tier} over {bed} {rot}: {r.Reason}");
+                    }
+            PlacementKit.Clear(ctx, fixtureZone);
+            ctx.Setup($"Developer spawned a bed and a double bed at {fixture} in each rotation and asked vanilla's placement check for each tier of the matching size ({checks} checks)");
+            o.Expect("failures", "none").Observe("failures", failures.Count == 0 ? "none" : string.Join("; ", failures.Take(6)));
+            o.Step(failures.Count == 0, "each tier is accepted over a bed of its size in every rotation");
+            o.Conclude();
         }
 
         // ---- real builds: bed under a lean-to, lean-to over a bed, removing the bed, reinstalling -------------------------

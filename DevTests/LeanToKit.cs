@@ -71,11 +71,11 @@ public static class LeanToKit
         p.jobs.StartJob(job, JobCondition.InterruptForced);
     };
 
-    public static Thing SpawnLeanTo(BatchContext ctx, IntVec3 cell, Rot4 rot)
+    public static Thing SpawnLeanTo(BatchContext ctx, IntVec3 cell, Rot4 rot, string defName = "LeanTo_LeanTo")
     {
-        var thing = GenSpawn.Spawn(ThingMaker.MakeThing(Kit.Def("LeanTo_LeanTo")), cell, ctx.Map, rot);
+        var thing = GenSpawn.Spawn(ThingMaker.MakeThing(Kit.Def(defName)), cell, ctx.Map, rot);
         TestCamera.Include(ctx.Map, GenAdj.OccupiedRect(cell, rot, thing.def.Size));
-        ctx.Setup($"Developer spawned LeanTo_LeanTo at {cell} facing {rot} (the place worker comes in ticket 03)");
+        ctx.Setup($"Developer spawned {defName} at {cell} facing {rot} (the place worker comes in ticket 03)");
         return thing;
     }
 
