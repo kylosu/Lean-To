@@ -33,6 +33,24 @@ Approved textures (SHA-256, first 16 hex digits):
 
 In-game check of the earlier, shallower pitch: run `20261208-074133-leanto-draworder-s1-cbb3011d` (batch `leanto-draworder`) showed every view over the sleeping spot, bedroll and wooden bed and their doubles, in all four rotations. The steeper pitch is checked with the brush and log art (tickets 12 and 13).
 
+## Brush and log tiers (approved)
+
+The same design F outline, pitch, open near end, poles and forks as the wood lean-to; only the roof changes, sheared to the slope like the thatch.
+- **Brush:** overlapping green leaf clusters with a few stems showing, a ragged eave and cut stem ends along the near edge.
+- **Log:** round bark-covered logs side by side, running the length of the bed, with ring ends along the near edge.
+
+- **Source:** procedural, the same way as the wood art. The recipe is [`artwork/lean-to/draw_tiers.py`](../artwork/lean-to/draw_tiers.py); it mirrors `draw_f.py`'s geometry (`LIFT`, `INTERIOR`), so a change to the wood geometry needs the same change there.
+- **Export:** `python artwork/lean-to/draw_tiers.py <out>`, then copy the twelve PNGs to `Textures/Things/Building/Furniture/LeanTo/`.
+
+| Texture | Hash | Texture | Hash |
+| --- | --- | --- | --- |
+| `BrushLeanTo_south.png` | `979BF6A7246AB890` | `LogLeanTo_south.png` | `27925C1E0514EAE8` |
+| `BrushLeanTo_north.png` | `0A748A2ECEE63AB2` | `LogLeanTo_north.png` | `B14D0A36CD1CC676` |
+| `BrushLeanTo_east.png` | `C42C0400EE79EE37` | `LogLeanTo_east.png` | `165F97BC9D5E7D32` |
+| `WideBrushLeanTo_south.png` | `AD075C7BC1A36C43` | `WideLogLeanTo_south.png` | `A2492338514F49F6` |
+| `WideBrushLeanTo_north.png` | `9B7B02B0ABDD9C48` | `WideLogLeanTo_north.png` | `30A2EFB53D26A4B6` |
+| `WideBrushLeanTo_east.png` | `FB62363B2BCC0799` | `WideLogLeanTo_east.png` | `85806C98823DD05A` |
+
 ## Selection and approval
 
 | Date | Piece | Status | Author's words |
@@ -50,5 +68,6 @@ In-game check of the earlier, shallower pitch: run `20261208-074133-leanto-drawo
 | 2026-12-08 | All six textures, design F at a steeper pitch (eave 22 px, wide 44 px, thatch sheared to the slope), hashes above | Approved after the author found the slope too shallow; chosen from lifts 3, 10, 16 and 22, the wide size at the same pitch | "Im worried the angle is too flat, the slope of the roof looks too shallow", then "lift 22, but I felle like the texture also needs to match", "Same pitch (44)" and "Approve" |
 | 2026-12-08 | Brush lean-to `_south` master, candidate A (leafy boughs; `33C5493B234C0B4F`) | Selected from A, B and C, then redrawn on the wood art's poles and forks; approved at the old pitch, to be redrawn at the new one | "Brush A, log Round A, however the sticks are wrong for some reason? The supports", then "Approve both" |
 | 2026-12-08 | Log lean-to `_south` master, candidate A (round logs; `1060BF06A68D4EB9`) | Selected from A, B and C, then redrawn on the wood art's poles and forks; approved at the old pitch, to be redrawn at the new one | same as above |
+| 2026-12-08 | All twelve brush and log textures at the steeper pitch, hashes above | Approved from the six-view sheet beside the wood set | "Approve all" |
 
 Design D's recipe stays in `artwork/lean-to/draw_views.py` for reference.

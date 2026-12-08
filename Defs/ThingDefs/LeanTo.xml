@@ -55,10 +55,9 @@
     <label>brush lean-to</label>
     <description>A flimsy shelter of leafy boughs and brush laid over a few poles, built over a bed or a sleeping spot. Anyone asleep under it doesn't feel like they slept outside, and it keeps off a little of the cold and heat. It burns easily.</description>
     <graphicData>
-      <texPath>Things/Building/Furniture/LeanTo/LeanTo</texPath>
+      <texPath>Things/Building/Furniture/LeanTo/BrushLeanTo</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
       <drawSize>(1,2)</drawSize>
-      <color>(0.62,0.74,0.42)</color>
     </graphicData>
     <size>(1,2)</size>
     <uiOrder>2005</uiOrder>
@@ -106,10 +105,9 @@
     <label>wide brush lean-to</label>
     <description>A flimsy shelter of leafy boughs and brush laid over a few poles, built over a double bed or a double sleeping spot. Anyone asleep under it doesn't feel like they slept outside, and it keeps off a little of the cold and heat. It burns easily.</description>
     <graphicData>
-      <texPath>Things/Building/Furniture/LeanTo/WideLeanTo</texPath>
+      <texPath>Things/Building/Furniture/LeanTo/WideBrushLeanTo</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
       <drawSize>(2,2)</drawSize>
-      <color>(0.62,0.74,0.42)</color>
     </graphicData>
     <size>(2,2)</size>
     <uiOrder>2006</uiOrder>
@@ -155,12 +153,11 @@
   <ThingDef ParentName="LeanTo_LeanToBase">
     <defName>LeanTo_LogLeanTo</defName>
     <label>log lean-to</label>
-    <description>A sturdy shelter of split logs on stout poles, built over a bed or a sleeping spot. Anyone asleep under it doesn't feel like they slept outside, and it keeps off much of the cold and heat.</description>
+    <description>A sturdy shelter of round logs laid side by side over poles, built over a bed or a sleeping spot. Anyone asleep under it doesn't feel like they slept outside, and it keeps off much of the cold and heat.</description>
     <graphicData>
-      <texPath>Things/Building/Furniture/LeanTo/LeanTo</texPath>
+      <texPath>Things/Building/Furniture/LeanTo/LogLeanTo</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
       <drawSize>(1,2)</drawSize>
-      <color>(0.62,0.46,0.34)</color>
     </graphicData>
     <size>(1,2)</size>
     <uiOrder>2005</uiOrder>
@@ -184,12 +181,11 @@
   <ThingDef ParentName="LeanTo_LeanToBase">
     <defName>LeanTo_WideLogLeanTo</defName>
     <label>wide log lean-to</label>
-    <description>A sturdy shelter of split logs on stout poles, built over a double bed or a double sleeping spot. Anyone asleep under it doesn't feel like they slept outside, and it keeps off much of the cold and heat.</description>
+    <description>A sturdy shelter of round logs laid side by side over poles, built over a double bed or a double sleeping spot. Anyone asleep under it doesn't feel like they slept outside, and it keeps off much of the cold and heat.</description>
     <graphicData>
-      <texPath>Things/Building/Furniture/LeanTo/WideLeanTo</texPath>
+      <texPath>Things/Building/Furniture/LeanTo/WideLogLeanTo</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
       <drawSize>(2,2)</drawSize>
-      <color>(0.62,0.46,0.34)</color>
     </graphicData>
     <size>(2,2)</size>
     <uiOrder>2006</uiOrder>
