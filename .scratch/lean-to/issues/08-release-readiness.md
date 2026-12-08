@@ -24,3 +24,7 @@ From the [spec](../spec.md), sections "Translation", "Workshop images" and "Rele
 - Publishing is left to the author.
 
 ## Comments
+
+Text parts done 2026-12-08 (no game launches).
+- Done: Simplified Chinese and Russian translations (`rwt status` 0 untranslated, 0 outdated for both; `check` passes; glossary in `translation/glossary.md`). README.md, CHANGELOG.md (0.1.0), About.xml description and `steam-description.md`, all through `unslop`; copy lint passes. Copy says only that the mod is safe to add to an existing game, and makes no clean-removal claim (ticket 09). Compatibility claims limited to Big Bed Buff and VFE Classical. Workshop page and README have no GitHub badge because the repo has no confirmed remote URL; add it when the repo is published.
+- Left: Workshop preview image and gallery (author), the full harness run including `release-check`, re-check translations and copy if ticket 09 changes any text, add Soft Warm Beds and Camping Tent to compatibility only after they are tested, and publishing (author).
