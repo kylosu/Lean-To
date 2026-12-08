@@ -22,6 +22,8 @@
     <passability>Standable</passability>
     <pathCost>0</pathCost>
     <rotatable>true</rotatable>
+    <!-- A rare tick checks the snow under it, for the overlay (CompLeanTo). -->
+    <tickerType>Rare</tickerType>
     <defaultPlacingRot>South</defaultPlacingRot>
     <fillPercent>0</fillPercent>
     <clearBuildingArea>false</clearBuildingArea>
