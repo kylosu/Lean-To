@@ -4,7 +4,9 @@
   <!-- What both sizes share. Non-edifice so it can sit over a bed or sleeping spot; PawnUnused draws the roof over the sleeping
        pawn (LayingPawn), as the author chose in ticket 04, so the art keeps the sleeper's head area open. FurnitureBase makes it Furniture and minifiable. -->
   <ThingDef ParentName="FurnitureBase" Name="LeanTo_LeanToBase" Abstract="True">
-    <thingClass>LeanTo.Building_LeanTo</thingClass>
+    <!-- A vanilla class, so a saved lean-to names no Lean-To class and removing the mod logs only vanilla's missing-def errors (ticket 09).
+         CompLeanTo marks the def as a lean-to and adds the inspect line; it saves nothing. -->
+    <thingClass>Building</thingClass>
     <altitudeLayer>PawnUnused</altitudeLayer>
     <passability>Standable</passability>
     <pathCost>0</pathCost>
@@ -27,6 +29,11 @@
     <placeWorkers>
       <li>LeanTo.PlaceWorker_LeanTo</li>
     </placeWorkers>
+    <comps>
+      <li>
+        <compClass>LeanTo.CompLeanTo</compClass>
+      </li>
+    </comps>
   </ThingDef>
 
   <!-- uiOrder 2005 and 2006 put both right after the sleeping spots (2000) and before the beds (2010 and up). -->

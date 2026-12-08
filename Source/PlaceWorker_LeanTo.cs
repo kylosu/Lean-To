@@ -25,7 +25,7 @@ public class PlaceWorker_LeanTo : PlaceWorker
                 if (t.def.category != ThingCategory.Building && !(t is Blueprint)) continue;
                 if (GenConstruct.BuiltDefOf(t.def) is not ThingDef built || built.category != ThingCategory.Building) continue;
 
-                if (typeof(Building_LeanTo).IsAssignableFrom(built.thingClass))
+                if (LeanToCover.IsLeanTo(built))
                     return "LeanTo_PlaceOverLeanTo".Translate();
                 if (typeof(Building_Bed).IsAssignableFrom(built.thingClass))
                 {

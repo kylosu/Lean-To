@@ -1,15 +1,12 @@
-using RimWorld;
 using Verse;
 
 namespace LeanTo;
 
-/// <summary>A lean-to. It holds no state: a pawn is covered when its cell has one on it.</summary>
+/// <summary>
+/// Kept only so saves from before ticket 09 still load: their lean-tos are stored under this class name. New lean-tos are plain
+/// <see cref="Building"/>s, so removing the mod from a save leaves only vanilla's missing-def errors. Behaviour lives in
+/// <see cref="CompLeanTo"/> and <see cref="LeanToCover"/>, keyed on the def, so old and new lean-tos act the same.
+/// </summary>
 public class Building_LeanTo : Building
 {
-    public override string GetInspectString()
-    {
-        string line = "LeanTo_InspectLine".Translate(LeanToCover.WarmthC.ToStringTemperatureOffset("F0"));
-        string baseText = base.GetInspectString();
-        return baseText.NullOrEmpty() ? line : baseText + "\n" + line;
-    }
 }
