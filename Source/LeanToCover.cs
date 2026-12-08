@@ -27,13 +27,15 @@ public static class LeanToCover
     }
 
     /// <summary>True when the pawn's current cell has a lean-to on it. The cell's thing list is short, so a scan is enough.</summary>
-    public static bool IsCovered(Pawn pawn)
+    public static bool IsCovered(Pawn pawn) => pawn?.MapHeld != null && LeanToAt(pawn.MapHeld, pawn.PositionHeld) != null;
+
+    /// <summary>The lean-to on the cell, or null.</summary>
+    public static Thing LeanToAt(Map map, IntVec3 cell)
     {
-        var map = pawn?.MapHeld;
-        if (map == null || !pawn.PositionHeld.InBounds(map)) return false;
-        var things = map.thingGrid.ThingsListAtFast(pawn.PositionHeld);
+        if (map == null || !cell.InBounds(map)) return null;
+        var things = map.thingGrid.ThingsListAtFast(cell);
         for (int i = 0; i < things.Count; i++)
-            if (IsLeanTo(things[i].def)) return true;
-        return false;
+            if (IsLeanTo(things[i].def)) return things[i];
+        return null;
     }
 }
