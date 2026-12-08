@@ -13,13 +13,35 @@ public static class LeanToKit
 {
     public static int Copies(Pawn p, ThoughtDef def) => p.needs.mood.thoughts.memories.Memories.Count(m => m.def == def);
 
-    // A layout area clear of the game's 10-cell no-build edge where one can be found, so real builds are never refused as too
-    // close to the map edge on a crowded test map. A fresh map has room near its centre, where the plain area lands anyway.
+    // A layout area outside the game's 10-cell no-build edge, so real builds are never refused as too close to the map edge.
+    // Kit.Area takes the clear rectangle nearest the map centre, which on a map crowded by earlier batches can sit at the edge;
+    // this takes the nearest one whose every cell is out of the edge band, with the same clearing rules.
     public static CellRect AreaAwayFromEdge(BatchContext ctx, int width, int height)
     {
-        try { return Kit.Area(ctx, width + 20, height + 20).ContractedBy(10); }
-        catch (SetupException) { return Kit.Area(ctx, width, height); }
+        var map = ctx.Map;
+        float radius = Math.Min(GenRadial.MaxRadialPatternRadius - 1f, Math.Max(30f, Math.Max(map.Size.x, map.Size.z) / 2f));
+        foreach (var loose in new[] { false, true })
+            foreach (var anchor in GenRadial.RadialCellsAround(map.Center, radius, true))
+            {
+                var rect = new CellRect(anchor.x, anchor.z, width, height);
+                if (!rect.Cells.All(c => Buildable(map, c, loose))) continue;
+                var plants = rect.Cells.SelectMany(c => c.GetThingList(map)).OfType<Plant>().Distinct().ToList();
+                foreach (var plant in plants) plant.Destroy();
+                var items = rect.Cells.SelectMany(c => c.GetThingList(map)).Where(t => t.def.category is ThingCategory.Item or ThingCategory.Filth).Distinct().ToList();
+                foreach (var t in items) t.Destroy();
+                ctx.Setup($"Layout area {rect}, clear of the map edge; {plants.Count} plants and {items.Count} loose things removed");
+                TestCamera.Area(map, rect);
+                return rect;
+            }
+        throw new SetupException($"no clear {width}x{height} area away from the map edge");
     }
+
+    private static bool Buildable(Map map, IntVec3 c, bool allowLoose) =>
+        c.InBounds(map) && !c.InNoBuildEdgeArea(map) && !c.Fogged(map) && !c.Roofed(map) && c.GetEdifice(map) == null &&
+        c.GetFirstPawn(map) == null &&
+        (allowLoose ? c.GetThingList(map).All(t => t.def.category is ThingCategory.Item or ThingCategory.Filth or ThingCategory.Plant) : c.GetFirstItem(map) == null) &&
+        map.terrainGrid.TerrainAt(c).affordances.Contains(TerrainAffordanceDefOf.Heavy) &&
+        !c.GetThingList(map).Any(t => t.def.category == ThingCategory.Building);
 
     public static bool Asleep(Pawn p) => p.jobs?.curDriver?.asleep == true;
 
