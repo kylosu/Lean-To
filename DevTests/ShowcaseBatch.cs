@@ -13,7 +13,7 @@ namespace LeanTo.DevTests;
 /// <summary>
 /// Workshop preview captures: the same sleepers on snow at night, first with nothing over them, then under a lean-to (south rotation).
 /// Renders the world camera into a texture, so the HUD and test overlay are not in the files. Outside run-all; it checks no behaviour,
-/// and its files go to the run's evidence folder. tools/make-preview.ps1 composes them into About/Preview.png.
+/// and its files go to the run's evidence folder. tools/workshop-preview.py composes them into About/Preview.png.
 /// </summary>
 public sealed class ShowcaseBatch : LeanToBatch
 {
