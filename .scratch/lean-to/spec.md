@@ -58,7 +58,7 @@ Checked 2026-12-06 in the installed RimWorld 1.7.5028 rev893 `Assembly-CSharp.dl
 ### Cover
 
 - **What "covered" means.** A pawn is under cover when its current cell has a lean-to on it. The rule is the same for beds, double beds and ground sleeping, so no bed-to-lean-to link is stored and nothing goes into saves.
-- **Lookup.** Scan the cell's thing list (`map.thingGrid.ThingsListAtFast`) for a `Building_LeanTo`. It's a short list. If the perf case shows otherwise, switch to a `MapComponent` bool grid maintained on spawn and despawn.
+- **Lookup.** Scan the cell's thing list (`map.thingGrid.ThingsListAtFast`) for a thing whose def is a lean-to (one with `CompLeanTo`, looked up in a cached per-def flag; ticket 09). It's a short list. If the perf case shows otherwise, switch to a `MapComponent` bool grid maintained on spawn and despawn.
 - **Thoughts.** A Harmony postfix on `Toils_LayDown.ApplyBedThoughts`. If the actor is covered:
   - remove `SleptOutside`;
   - if it gained `SleptInCold` but `AmbientTemperature` is at or above the vanilla threshold minus 5°C, remove it. The postfix recomputes the threshold the same way vanilla does.
@@ -76,7 +76,7 @@ Checked 2026-12-06 in the installed RimWorld 1.7.5028 rev893 `Assembly-CSharp.dl
 | WorkToBuild | 600 | 900 |
 | MaxHitPoints | 80 | 120 |
 
-Shared: `thingClass` `LeanTo.Building_LeanTo`, `building.isEdifice` false, `clearBuildingArea` false, passability Standable, pathCost 0, Flammability 1, Beauty 0, minifiable, techLevel Neolithic, no research, constructionSkillPrerequisite 0, designationCategory Furniture, `defaultPlacingRot` South (matching sleeping spots), `Graphic_Multi`.
+Shared: `thingClass` `Building` with comp `LeanTo.CompLeanTo` (inspect line, saves nothing; ticket 09), so a save names no Lean-To class; `LeanTo.Building_LeanTo` stays as an empty class so older saves load, `building.isEdifice` false, `clearBuildingArea` false, passability Standable, pathCost 0, Flammability 1, Beauty 0, minifiable, techLevel Neolithic, no research, constructionSkillPrerequisite 0, designationCategory Furniture, `defaultPlacingRot` South (matching sleeping spots), `Graphic_Multi`.
 
 - **Fixed wood cost, not stuff.** The idea is "out of wood", and a fixed cost lets the art use fixed colours: bark, poles, a leaf or thatch roof. Stuff tinting would turn it into a greyscale tinted object with a mask and lose the thatch.
 - **Place worker** `PlaceWorker_LeanTo`: allowed on empty cells; allowed over an existing bed (or bed blueprint or frame) whose `def.size` and position match the lean-to's footprint exactly. Rejected over any other edifice, over part of a bed, and over another lean-to. Over a bed it also requires the bed's rotation; defaulting the cursor's rotation to the bed's is a nice-to-have if the designator allows it. Rejection reasons are translated.
@@ -138,7 +138,7 @@ Preview image, gallery images and page illustrations follow `E:/Coding/Templates
 - Biotech genes keep working: the postfix recomputes the cold threshold with gene offsets, as vanilla does.
 - Modded beds work if they are `Building_Bed` with a 1x2 or 2x2 footprint. Other sizes can still be slept under if a pawn's cell is covered, but placement over them is blocked.
 - Other mods that patch `ApplyBedThoughts`, such as Big Bed Buff (Workshop 3201556342) and VFE Classical, need a check that both run together. Bed-insulation mods such as Soft Warm Beds and Slept in the Cold Rework may stack warmth or change the cold thought. Camping Tent needs a check that a lean-to inside a tent changes nothing.
-- Removing the mod from a save: lean-tos become missing defs and are dropped. No saved state of its own (no `ExposeData`, game, map or thing comps, hediffs or thought defs; the patches change only in-memory defs). Not yet verified by loading a save, see ticket 07.
+- Removing the mod from a save: lean-tos become missing defs and are dropped; beds, sleepers and the rest of the map are unharmed. No saved state of its own (no `ExposeData`, game, map or saved thing-comp data, hediffs or thought defs; the patches change only in-memory defs), and since ticket 09 a saved lean-to is a vanilla `Building`, so the save names no Lean-To class. The log is not a single warning: vanilla itself logs about 4 errors per missing building def (could not load the ThingDef reference, a `Thing.ExposeData` NullReferenceException, then load-ID registration, cross-ref and spawn errors from the same null def), so 8 for one lean-to and one wide lean-to. That is the floor for any building whose def is missing and is what Lean-To now logs (ticket 09). Lean-tos saved before ticket 09 are `LeanTo.Building_LeanTo` and log one extra "Could not find class" each if the mod is later removed.
 - Results (ticket 07, 2026-12-06, sets `bigbedbuff` and `vfe-classical` in `DevTests/devtests.json`):
   - Big Bed Buff (transpiler on `ApplyBedThoughts`): works, no stacking or clash. Its inserted `UpdateThought` adds its own bed mood buff before our postfix; ours touches only `SleptOutside` and `SleptInCold`. `leanto-sleep` (4 cases) and `leanto-warmth` (5 cases) pass with both loaded and the log has no errors. Those cases sleep on spots and ground, so Big Bed Buff's bed path was not exercised.
   - VFE Classical (postfix `TellBedAboutThoughts` on `ApplyBedThoughts`, with Vanilla Expanded Framework): works, no clash. It only notifies the bed's comps; same two batches pass, log clean.
@@ -160,7 +160,7 @@ Use the shared harness in `E:/Coding/Rimworld/RimWorldDevTests`, with this mod's
 - **Placement**: over a 1x2 and a 2x2 bed in all four rotations; a bed built under a standing lean-to; partial overlap, wall and lean-to on lean-to rejected; the bed and lean-to both survive in either build order; reinstalling works.
 - **Wild pawns and animals**: no errors; animals get warmth only.
 - **Perf**: `perf.*` cases timing the StatPart across many pawns, and the postfix per call, plus the harness `perf` batch. `release-check` fails without them.
-- **Save**: add the mod to an existing save, then remove it, with no errors beyond the missing-def warning.
+- **Save**: add the mod to an existing save, then remove it, with no errors beyond what vanilla logs for a missing building def (`tools/removal-check`; the floor is in "Compatibility").
 
 ## Release checklist
 
