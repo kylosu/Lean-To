@@ -32,22 +32,22 @@ public sealed class ShowcaseBatch : LeanToBatch
 
     // Test-only: skips the HUD while a capture is taken, so the files hold the map and the pawn labels alone. The labels stay
     // because under a full-width lean-to the name label (with the sleep Zzz) is what shows someone is there.
-    private static bool HideUi;
-    private static bool SkipUi()
+    internal static bool HideUi;
+    internal static bool SkipUi()
     {
         if (!HideUi) return true;
         Find.MapUI.thingOverlays.ThingOverlaysOnGUI();
         return false;
     }
 
-    private static void SetNight(Map map)
+    internal static void SetNight(Map map, float at = NightHour)
     {
         float hour = GenLocalDate.HourFloat(map);
-        float ahead = (NightHour - hour + 24f) % 24f;
+        float ahead = (at - hour + 24f) % 24f;
         Find.TickManager.DebugSetTicksGame(Find.TickManager.TicksGame + (int)(ahead * GenDate.TicksPerHour));
     }
 
-    private static void SnowOn(Map map, CellRect rect)
+    internal static void SnowOn(Map map, CellRect rect)
     {
         foreach (var c in rect.Cells)
         {
@@ -58,7 +58,7 @@ public sealed class ShowcaseBatch : LeanToBatch
         map.mapDrawer.RegenerateEverythingNow();
     }
 
-    private static void SnowFalling(Map map)
+    internal static void SnowFalling(Map map)
     {
         var wm = map.weatherManager;
         var snow = DefDatabase<WeatherDef>.GetNamed("SnowGentle");
@@ -67,18 +67,18 @@ public sealed class ShowcaseBatch : LeanToBatch
         wm.curWeatherAge = 8000;
     }
 
-    private static IEnumerable<Wait> Frame(Vector3 centre)
+    internal static IEnumerable<Wait> Frame(Vector3 centre, float size = CameraSize)
     {
         for (int i = 0; i < 3; i++)
         {
-            Find.CameraDriver.SetRootPosAndSize(centre, CameraSize);
+            Find.CameraDriver.SetRootPosAndSize(centre, size);
             yield return Wait.Frames(4);
         }
     }
 
-    private static IEnumerable<Wait> Shoot(BatchContext ctx, string name, Vector3 centre, List<string> written)
+    internal static IEnumerable<Wait> Shoot(BatchContext ctx, string name, Vector3 centre, List<string> written, float size = CameraSize)
     {
-        foreach (var w in Frame(centre)) yield return w;
+        foreach (var w in Frame(centre, size)) yield return w;
         string path = Path.Combine(TestRunner.EvidenceRoot, name + ".png");
         if (File.Exists(path)) File.Delete(path);
         HideUi = true;
