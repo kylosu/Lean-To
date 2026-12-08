@@ -42,5 +42,6 @@ In-game check: run `20261208-074133-leanto-draworder-s1-cbb3011d` (batch `leanto
 | 2026-12-08 | Design F widened to the full bed | Chosen after the half-width roof read as too small; the name label and Zzz show the sleeper | "full size, but how do we still show there is a pawn in it?", then "maybe we just draw the pawns name at the top and have the zzz visible over top?" |
 | 2026-12-08 | All six textures, full-width design F | Approved after the in-game review sheet, then stretched at the author's request | "Approve full width" |
 | 2026-12-08 | All six textures, design F filling the footprint, hashes above | Stretched to the footprint edges after the author marked the expected extent on the preview | "I'd expect the lean to to cover more of the sleeping spot like this" |
+| 2026-12-08 | Workshop preview `About/Preview.png` (`317F4BDB29B9B822`), built by `tools/workshop-preview.py` | Approved; styled after Better Looking Overlays' preview at the author's request | "Approve preview" |
 
 Design D's recipe stays in `artwork/lean-to/draw_views.py` for reference.
