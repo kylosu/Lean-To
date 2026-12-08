@@ -33,3 +33,11 @@ Text parts done 2026-12-08 (no game launches).
 - 2026-12-08: at the author's request the preview now shows the `leanto-campfire` scene (a forest camp at night: lit campfire, a sleeper under a lean-to either side, a muffalo asleep above), as one sticker on the sunburst with the title and subtitle. Then, at the author's request, the scene fills the frame with no sunburst, the camp framed high above the title. Awaiting approval. The scene's still, a 4-second GIF and the raw recording are in ignored `work/campfire/`.
 - 2026-12-08: an animated Workshop preview, `docs/images/workshop/preview.gif`, built by `tools/workshop-preview-gif.py` from a `leanto-campfire --record` clip: the PNG preview with only the flame moving, looping seamlessly in under a second. RimWorld's mod list reads only `About/Preview.png`, and the in-game uploader sends that PNG, so the GIF has to go up as the Workshop preview file through SteamCMD or `steam-workshop-utils`. Awaiting approval.
 - 2026-12-08: the author kept the still: `About/Preview.png` (the full-frame campfire scene, SHA-256 `DD1D5032B30E074A`) is the approved preview ("nah lets just use the preview we had"). The animated GIF was dropped and removed, so the in-game uploader's PNG is the Workshop preview.
+- 2026-12-08: full harness run passes, with the installed mod matching the working tree (approved preview included).
+  - run-all on each batch's own mod set: 20261208-083002-run-all-s1-37fa8d03, 29 pass, 0 fail, 0 skip.
+  - run-all with Big Bed Buff (20261208-083056-run-all-s1-2eb13e04) and VFE Classical (20261208-083147-run-all-s1-7a9b4979): 28 pass, 0 fail each. The one skip is the gene case, which needs Biotech and is moved off its own set by `--mods`; it passes in the per-batch run above.
+  - perf: 20261208-082912-leanto-perf-s1-f7a8e6a0, PASS.
+  - `release-check`: all 6 checks pass (no test runner in the install, patch roots and preview size, four perf budgets).
+  - Each run logged one error, none naming LeanTo: the runner's deliberate diagnostic error.
+  - The placement test's area search now stays out of the game's no-build map edge (commit b6aacf7); before that it skipped on crowded maps.
+  - Left: gallery and publishing (author); Soft Warm Beds and Camping Tent stay off the compatibility list until tested (ticket 07).
