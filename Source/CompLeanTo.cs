@@ -42,7 +42,13 @@ public class CompLeanTo : ThingComp
     public override string CompInspectStringExtra() =>
         "LeanTo_InspectLine".Translate(Props.insulationC.ToStringTemperatureOffset("F0"));
 
-    public override void PostSpawnSetup(bool respawningAfterLoad) => level = CurrentLevel();
+    public override void PostSpawnSetup(bool respawningAfterLoad)
+    {
+        LeanToCover.Spawned(1);
+        level = CurrentLevel();
+    }
+
+    public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish) => LeanToCover.Spawned(-1);
 
     public override void CompTickRare()
     {

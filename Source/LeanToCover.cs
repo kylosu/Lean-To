@@ -8,6 +8,25 @@ public static class LeanToCover
     // Indexed by ThingDef.index: the lean-to settings, or null for anything else. Built on first use, after defs have loaded.
     private static CompProperties_LeanTo[] leanToProps;
 
+    // Lean-tos spawned in the current game, so the per-pawn lookups cost nothing in a colony without one. Tied to the game it
+    // counts: leaving to the menu doesn't despawn things, so a new or loaded game starts the count again.
+    private static int spawnedCount;
+    private static Game countedGame;
+
+    /// <summary>True when any lean-to is spawned on any map of the current game.</summary>
+    public static bool AnySpawned => spawnedCount > 0 && countedGame == Current.Game;
+
+    /// <summary>Called by <see cref="CompLeanTo"/> on spawn (+1) and despawn (-1).</summary>
+    public static void Spawned(int delta)
+    {
+        if (countedGame != Current.Game)
+        {
+            countedGame = Current.Game;
+            spawnedCount = 0;
+        }
+        spawnedCount += delta;
+    }
+
     /// <summary>A lean-to def's settings, or null if the def isn't a lean-to. Keyed on the def, not the thing's class, so a lean-to
     /// can be a plain Building and saves from before ticket 09 (class <see cref="Building_LeanTo"/>) behave the same.</summary>
     public static CompProperties_LeanTo Props(ThingDef def)
@@ -40,7 +59,7 @@ public static class LeanToCover
     /// <summary>The lean-to on the cell, or null.</summary>
     public static Thing LeanToAt(Map map, IntVec3 cell)
     {
-        if (map == null || !cell.InBounds(map)) return null;
+        if (!AnySpawned || map == null || !cell.InBounds(map)) return null;
         var things = map.thingGrid.ThingsListAtFast(cell);
         for (int i = 0; i < things.Count; i++)
             if (IsLeanTo(things[i].def)) return things[i];

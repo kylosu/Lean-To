@@ -13,7 +13,7 @@ public class StatPart_LeanTo : StatPart
     // The signed offset for a covered, sleeping pawn: the lean-to's insulation, negative on the min. Null when it doesn't apply.
     float? Offset(StatRequest req)
     {
-        if (req.Thing is not Pawn pawn || !pawn.Spawned || pawn.Awake()) return null;
+        if (!LeanToCover.AnySpawned || req.Thing is not Pawn pawn || !pawn.Spawned || pawn.Awake()) return null;
         if (LeanToCover.Insulation(pawn) is not float insulation) return null;
         return heat ? insulation : -insulation;
     }
