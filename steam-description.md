@@ -3,7 +3,7 @@
 It removes the slept outside debuff and gives insulation based on tier. Thats it. And I suppose it looks cool.
 Snow builds up on the roof and melts off again depending on the weather.
 
-[b]Mod version:[/b] 0.1.1
+[b]Mod version:[/b] 0.1.2
 [b]Game versions:[/b] RimWorld 1.7
 [b]Languages:[/b] English, 简体中文 (Simplified Chinese), Русский (Russian)
 

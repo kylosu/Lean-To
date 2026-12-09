@@ -1,1 +1,1 @@
-Update 0.1.1 is out. It's a performance fix: a colony with no lean-to built no longer pays anything for the mod, and the cover check under a built lean-to is about twice as fast. Gameplay is unchanged, and it's safe to update mid-game.
+Update 0.1.2 is out. Lean-To now costs nothing at all until you build your first lean-to: it hooks into the game only while one stands. Gameplay is unchanged, and it's safe to update mid-game.

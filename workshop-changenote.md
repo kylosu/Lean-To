@@ -1,1 +1,1 @@
-0.1.1: Performance update. In a colony with no lean-to built, the mod now does no work for your pawns. With lean-tos built, the check for whether a sleeping pawn is covered is about twice as fast. Gameplay is unchanged, and it's safe to update mid-game.
+0.1.2: Performance update. Lean-To now adds nothing to the game until you build your first lean-to, and removes it all again when the last one goes, so a colony without one runs none of the mod's code. Gameplay is unchanged, and it's safe to update mid-game.
