@@ -28,7 +28,7 @@ public sealed class PerfBatch : LeanToBatch
     {
         new PlannedCase(StatCase, Levels.Mechanical, $"{Pawns} covered sleepers: the StatPart adds under {StatBudgetMs} ms to one pass of {Pawns} comfort-stat reads"),
         new PlannedCase(PostfixCase, Levels.Mechanical, $"the ApplyBedThoughts postfix adds under {PostfixBudgetMs} ms across {Pawns} covered pawns waking"),
-        new PlannedCase(CoverCase, Levels.Mechanical, $"{Pawns} covered-cell lookups take under {CoverBudgetMs} ms, so the cell scan needs no map grid"),
+        new PlannedCase(CoverCase, Levels.Mechanical, $"{Pawns} covered-cell lookups take under {CoverBudgetMs} ms through the per-map grid"),
     };
 
     public override IEnumerable<Wait> Segment(int index, BatchContext ctx)

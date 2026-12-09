@@ -44,11 +44,11 @@ public class CompLeanTo : ThingComp
 
     public override void PostSpawnSetup(bool respawningAfterLoad)
     {
-        LeanToCover.Spawned(1);
+        LeanToCover.Register(parent);
         level = CurrentLevel();
     }
 
-    public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish) => LeanToCover.Spawned(-1);
+    public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish) => LeanToCover.Unregister(parent, map);
 
     public override void CompTickRare()
     {
