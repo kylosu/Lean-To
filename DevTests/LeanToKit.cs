@@ -71,6 +71,23 @@ public static class LeanToKit
         p.jobs.StartJob(job, JobCondition.InterruptForced);
     };
 
+    /// <summary>Puts the map's free colonists to sleep where they stand, with no lean-to, and holds rest low so they stay asleep.</summary>
+    public static IEnumerable<Wait> GroundSleepers(BatchContext ctx)
+    {
+        var pawns = ctx.Map.mapPawns.FreeColonistsSpawned.ToList();
+        foreach (var p in pawns)
+        {
+            for (int h = 0; h < 24; h++) p.timetable?.SetAssignment(h, TimeAssignmentDefOf.Sleep);
+            p.needs.rest.CurLevel = 0.3f;
+        }
+        var keep = Kit.All(pawns.Select(p => KeepAsleep(p, null, p.Position)).ToArray());
+        var asleep = Wait.Until(() => pawns.All(Asleep), 4000, keep);
+        yield return asleep;
+        if (asleep.TimedOut) throw new SetupException("the colonists did not fall asleep on the ground");
+        foreach (var p in pawns) p.needs.rest.CurLevel = 0.05f;
+        ctx.Setup($"{pawns.Count} quickstart colonists asleep on bare ground, no lean-to on the map");
+    }
+
     public static Thing SpawnLeanTo(BatchContext ctx, IntVec3 cell, Rot4 rot, string defName = "LeanTo_LeanTo")
     {
         var thing = GenSpawn.Spawn(ThingMaker.MakeThing(Kit.Def(defName)), cell, ctx.Map, rot);

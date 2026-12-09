@@ -35,7 +35,12 @@ public sealed class ModHarness : HarnessSettings
         .ToList();
 
     // The shared perf batch measures ms/tick, so give it a colony where the mod is doing its work: 50 sleepers under lean-tos.
-    public override IEnumerable<Wait> PerfSetup(BatchContext context) => LeanToKit.Camp(context, 50, new List<Pawn>());
+    // LEANTO_PERF_EMPTY=1 in the launching shell (fresh process) measures a colony with no lean-to instead, the idle cost: the
+    // quickstart colonists asleep on bare ground, since a sleeping pawn is the one the stat part looks up cover for.
+    public override IEnumerable<Wait> PerfSetup(BatchContext context) =>
+        Environment.GetEnvironmentVariable("LEANTO_PERF_EMPTY") == "1"
+            ? LeanToKit.GroundSleepers(context)
+            : LeanToKit.Camp(context, 50, new List<Pawn>());
 
     public override IEnumerable<Batch> CreateBatches() => Found();
 
