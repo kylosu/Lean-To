@@ -2,6 +2,16 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## 0.1.1 (2026-12-09)
+
+### Fixed
+
+- Fixed Lean-To spending time on every pawn's comfortable temperature in a colony with no lean-to built. It now does no work until the first one goes up.
+
+### Changed
+
+- Made the check for whether a sleeping pawn is under a lean-to about twice as fast.
+
 ## 0.1.0 (2026-12-08)
 
 ### Added
