@@ -26,7 +26,7 @@ public sealed class WarmthBatch : LeanToBatch
 
     public override IReadOnlyList<PlannedCase> Plan => new[]
     {
-        new PlannedCase(Canary, Levels.Mechanical, "both comfort stats have the lean-to part and the wood lean-to's insulation is 5 C"),
+        new PlannedCase(Canary, Levels.Mechanical, "the wood lean-to's insulation is 5 C (the stat parts are leanto-hooks)"),
         new PlannedCase(Inspect, Levels.PlayerWorkflow, "the lean-to's inspect pane states the effect and the 5 C"),
         new PlannedCase(Stat, Levels.PlayerWorkflow, "asleep under a lean-to the min comfortable temperature breakdown shows -5 C and the max +5 C; awake, or asleep in the open, they do not"),
         new PlannedCase(Hypo, Levels.PlayerWorkflow, "at the same freezing temperature hypothermia rises more slowly for a pawn asleep under a lean-to than for one in the open"),
@@ -62,9 +62,6 @@ public sealed class WarmthBatch : LeanToBatch
             // ---- canary + inspect ------------------------------------------------------------------------------------------
             var c = ctx.Begin(Canary);
             var stat = StatDefOf.ComfyTemperatureMin;
-            c.Step(stat.parts != null && stat.parts.Any(p => p is StatPart_LeanTo l && !l.heat), "the min comfortable temperature stat has the lean-to part");
-            var maxStat = StatDefOf.ComfyTemperatureMax;
-            c.Step(maxStat.parts != null && maxStat.parts.Any(p => p is StatPart_LeanTo l && l.heat), "the max comfortable temperature stat has the lean-to heat part");
             c.Expect("insulation", 5f).Observe("insulation", ins);
             c.Step(ins == 5f, "the wood lean-to's def insulation is 5 C");
             c.Observe("human comfy min", comfy);

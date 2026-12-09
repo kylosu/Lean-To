@@ -22,7 +22,6 @@ public static class GroundSleeperPose
     }
 }
 
-[HarmonyPatch(typeof(PawnRenderer), nameof(PawnRenderer.BodyAngle))]
 public static class BodyAnglePatch
 {
     static void Postfix(Pawn ___pawn, ref float __result)
@@ -36,7 +35,6 @@ public static class BodyAnglePatch
     }
 }
 
-[HarmonyPatch(typeof(PawnRenderer), nameof(PawnRenderer.LayingFacing))]
 public static class LayingFacingPatch
 {
     static void Postfix(Pawn ___pawn, ref Rot4 __result)
@@ -45,12 +43,8 @@ public static class LayingFacingPatch
     }
 }
 
-[HarmonyPatch]
 public static class GetBodyPosPatch
 {
-    // Private, so found by name.
-    static MethodBase TargetMethod() => AccessTools.Method(typeof(PawnRenderer), "GetBodyPos");
-
     static void Postfix(Pawn ___pawn, ref Vector3 __result)
     {
         var leanTo = GroundSleeperPose.LeanToOver(___pawn);

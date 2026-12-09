@@ -2,6 +2,12 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## Unreleased
+
+### Changed
+
+- Lean-To now adds nothing to the game until the first lean-to is built, and removes it all again when the last one goes. A colony without a lean-to runs none of the mod's code.
+
 ## 0.1.1 (2026-12-09)
 
 ### Fixed

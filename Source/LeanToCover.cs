@@ -29,15 +29,21 @@ public static class LeanToCover
     /// <summary>True when any lean-to is spawned on any map of the current game.</summary>
     public static bool AnySpawned => spawnedCount > 0 && gridGame == Current.Game;
 
+    /// <summary>Forgets every lean-to and detaches the hooks. Called before a new or loaded game spawns anything.</summary>
+    public static void Reset()
+    {
+        gridGame = Current.Game;
+        grids.Clear();
+        spawnedCount = 0;
+        lastMap = null;
+        lastGrid = null;
+        LeanToHooks.SetActive(false);
+    }
+
     /// <summary>Called by <see cref="CompLeanTo"/> when its lean-to spawns.</summary>
     public static void Register(Thing leanTo)
     {
-        if (gridGame != Current.Game)
-        {
-            gridGame = Current.Game;
-            grids.Clear();
-            spawnedCount = 0;
-        }
+        if (gridGame != Current.Game) Reset();
         else PruneRemovedMaps();
 
         var map = leanTo.Map;
@@ -47,6 +53,7 @@ public static class LeanToCover
         grid.count++;
         spawnedCount++;
         lastMap = null;
+        LeanToHooks.SetActive(true);
     }
 
     /// <summary>Called by <see cref="CompLeanTo"/> when its lean-to despawns from <paramref name="map"/>.</summary>
@@ -62,10 +69,12 @@ public static class LeanToCover
         spawnedCount--;
         if (--grid.count <= 0) grids.Remove(map);
         lastMap = null;
+        if (spawnedCount <= 0) LeanToHooks.SetActive(false);
     }
 
-    // A map that's removed (a caravan leaving a site, say) is disposed without despawning its things, so its grid is dropped here.
-    private static void PruneRemovedMaps()
+    /// <summary>Drops the grids of removed maps: a map that's removed (a caravan leaving a site, say) is disposed without despawning
+    /// its things. Detaches the hooks when no lean-to is left.</summary>
+    public static void PruneRemovedMaps()
     {
         if (!grids.Keys.Any(m => m.Disposed)) return;
         foreach (var map in grids.Keys.Where(m => m.Disposed).ToList())
@@ -73,6 +82,8 @@ public static class LeanToCover
             spawnedCount -= grids[map].count;
             grids.Remove(map);
         }
+        lastMap = null;
+        if (spawnedCount <= 0) LeanToHooks.SetActive(false);
     }
 
     /// <summary>A lean-to def's settings, or null if the def isn't a lean-to. Keyed on the def, not the thing's class, so a lean-to

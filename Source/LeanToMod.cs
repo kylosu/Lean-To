@@ -9,6 +9,7 @@ public class LeanToMod : Mod
 
     public LeanToMod(ModContentPack content) : base(content)
     {
-        new Harmony(HarmonyId).PatchAll(typeof(LeanToMod).Assembly);
+        // Only lifecycle hooks here; the rest attach with the first lean-to (LeanToHooks).
+        LeanToHooks.Init(new Harmony(HarmonyId));
     }
 }

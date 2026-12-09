@@ -21,7 +21,7 @@ public sealed class SleepBatch : LeanToBatch
 
     public override IReadOnlyList<PlannedCase> Plan => new[]
     {
-        new PlannedCase(Canary, Levels.Mechanical, "LeanTo_LeanTo is loaded: 1x2, 25 WoodLog, not an edifice, no research; the ApplyBedThoughts postfix is attached"),
+        new PlannedCase(Canary, Levels.Mechanical, "LeanTo_LeanTo is loaded: 1x2, 25 WoodLog, not an edifice, no research (whether its hooks are attached is leanto-hooks)"),
         new PlannedCase(Spot, Levels.PlayerWorkflow, "asleep outdoors on a sleeping spot under a lean-to: wakes with Slept on ground and no Slept outside; without it, both"),
         new PlannedCase(Ground, Levels.PlayerWorkflow, "asleep on bare ground under a lean-to: wakes with Slept on ground and no Slept outside; without it, both"),
         new PlannedCase(Wild, Levels.Mechanical, "a wild man and an animal asleep under a lean-to log no errors and gain no sleep memories"),
@@ -48,9 +48,6 @@ public sealed class SleepBatch : LeanToBatch
             c.Step(!def.building.isEdifice, "it is not an edifice");
             c.Step(def.researchPrerequisites == null || def.researchPrerequisites.Count == 0, "it needs no research");
         }
-        var patched = Kit.PatchCounts(LeanToMod.HarmonyId);
-        c.Observe("patches", string.Join(", ", patched.Select(kv => kv.Key + "=" + kv.Value)));
-        c.Step(patched.Keys.Any(k => k.Contains("ApplyBedThoughts")), "the sleep-thought postfix is attached");
         c.Conclude();
 
         // ---- sleepers: spot and ground, each covered and uncovered --------------------------------------------------------

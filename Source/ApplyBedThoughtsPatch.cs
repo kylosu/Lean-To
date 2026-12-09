@@ -9,12 +9,8 @@ namespace LeanTo;
 /// Under a lean-to: removes "Slept outside", and removes "Slept in the cold" or "Slept in the heat" when the temperature is within
 /// the lean-to's insulation of the pawn's threshold. "Slept on ground" is left to vanilla.
 /// </summary>
-[HarmonyPatch]
 public static class ApplyBedThoughtsPatch
 {
-    // The vanilla method is private static, so it is found by name.
-    static MethodBase TargetMethod() => AccessTools.Method(typeof(Toils_LayDown), "ApplyBedThoughts");
-
     static void Postfix(Pawn actor)
     {
         var memories = actor?.needs?.mood?.thoughts?.memories;
