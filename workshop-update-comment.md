@@ -1,1 +1,1 @@
-Update 0.1.2 is out. Lean-To now costs nothing at all until you build your first lean-to: it hooks into the game only while one stands. Gameplay is unchanged, and it's safe to update mid-game.
+Update 0.1.3 is out. You can now turn a lean-to either way along the bed under it, so the roof rises over whichever end you like. Before, the opposite direction was refused with a misleading "covers only part of the bed" message. Safe to update mid-game.

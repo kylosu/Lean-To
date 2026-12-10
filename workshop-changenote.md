@@ -1,1 +1,1 @@
-0.1.2: Performance update. Lean-To now adds nothing to the game until you build your first lean-to, and removes it all again when the last one goes, so a colony without one runs none of the mod's code. Gameplay is unchanged, and it's safe to update mid-game.
+0.1.3: A lean-to over a bed can now face either way along it, so you choose which end the roof rises over. Turning it the other way used to be refused with a message saying it covered only part of the bed. Safe to update mid-game.
