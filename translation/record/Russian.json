@@ -7,6 +7,6 @@
  "Keyed:LeanTo_PlaceBlockedByBuilding": "Blocked by {0}.",
  "Keyed:LeanTo_PlaceOverLeanTo": "There is already a lean-to here.",
  "Keyed:LeanTo_PlacePartialBed": "A lean-to has to cover a whole bed. This one would cover only part of it.",
- "Keyed:LeanTo_PlaceWrongRotation": "Turn the lean-to to face the same way as the bed.",
+ "Keyed:LeanTo_PlaceWrongRotation": "Turn the lean-to so it runs along the bed.",
  "Keyed:LeanTo_StatLine": "Sleeping under a lean-to: {0}"
 }

@@ -14,7 +14,7 @@ A RimWorld 1.7 mod that adds a cheap wooden lean-to you build over a bed or slee
 
 ## Using it
 
-Place a lean-to on empty ground, or exactly over a bed of the same size. Over a bed it has to face the same way as the bed. A bed that only partly overlaps it, a wall or another edifice, or another lean-to blocks placement, and the message says why. A bed can be built or moved under a standing lean-to, and the lean-to stays if the bed is removed. It can be uninstalled and reinstalled like other furniture, and it burns.
+Place a lean-to on empty ground, or exactly over a bed of the same size. Over a bed it can face either way along the bed, so you choose which end the roof rises over. A bed that only partly overlaps it, a wall or another edifice, or another lean-to blocks placement, and the message says why. A bed can be built or moved under a standing lean-to, and the lean-to stays if the bed is removed. It can be uninstalled and reinstalled like other furniture, and it burns.
 
 The minimum comfortable temperature breakdown shows "Sleeping under a lean-to: -5°C" while the pawn sleeps there. The lean-to's inspect pane says what it does.
 

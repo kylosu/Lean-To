@@ -2,6 +2,12 @@
 
 <!-- Agent read route: read only the newest relevant release; locate older versions by searching `^## ` headings. -->
 
+## Unreleased
+
+### Changed
+
+- A lean-to over a bed can now face either way along it, so you choose which end the roof rises over. Turning it to the opposite direction used to be refused with a message that it covered only part of the bed.
+
 ## 0.1.2 (2026-12-09)
 
 ### Changed

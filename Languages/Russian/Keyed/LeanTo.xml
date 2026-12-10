@@ -5,5 +5,5 @@
 	<LeanTo_PlaceOverLeanTo>Здесь уже есть навес.</LeanTo_PlaceOverLeanTo>
 	<LeanTo_PlaceBlockedByBuilding>Мешает: {0}.</LeanTo_PlaceBlockedByBuilding>
 	<LeanTo_PlacePartialBed>Навес должен закрывать кровать целиком. Этот закроет только часть.</LeanTo_PlacePartialBed>
-	<LeanTo_PlaceWrongRotation>Поверните навес в ту же сторону, что и кровать.</LeanTo_PlaceWrongRotation>
+	<LeanTo_PlaceWrongRotation>Поверните навес вдоль кровати.</LeanTo_PlaceWrongRotation>
 </LanguageData>

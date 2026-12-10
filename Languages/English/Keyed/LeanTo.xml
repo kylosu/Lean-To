@@ -11,6 +11,6 @@
   <LeanTo_PlaceOverLeanTo>There is already a lean-to here.</LeanTo_PlaceOverLeanTo>
   <LeanTo_PlaceBlockedByBuilding>Blocked by {0}.</LeanTo_PlaceBlockedByBuilding>
   <LeanTo_PlacePartialBed>A lean-to has to cover a whole bed. This one would cover only part of it.</LeanTo_PlacePartialBed>
-  <LeanTo_PlaceWrongRotation>Turn the lean-to to face the same way as the bed.</LeanTo_PlaceWrongRotation>
+  <LeanTo_PlaceWrongRotation>Turn the lean-to so it runs along the bed.</LeanTo_PlaceWrongRotation>
 
 </LanguageData>

@@ -32,7 +32,7 @@ A wooden lean-to you build over a bed, a sleeping spot or bare ground. A pawn as
 
 1. Architect > Furniture lists **lean-to** (1x2) and **wide lean-to** (2x2), right after the sleeping spots.
 2. Placing one shows a ghost of the lean-to. It can go on empty ground, or exactly over a bed of the same footprint. A bed that only partly overlaps, a wall or other edifice, or another lean-to blocks placement with a message.
-3. Rotation decides which end is covered: the lean-to's head end matches a bed's head end when both face the same way. Over a bed, the lean-to must face the same way as the bed.
+3. Rotation decides which end is covered: the lean-to's head end matches a bed's head end when both face the same way. Over a bed, the lean-to faces the same way as the bed or the opposite way (decided 2026-12-10: the player picks which end the roof rises over).
 4. A colonist builds it from wood: 25 for the lean-to, 40 for the wide one.
 5. Pawns sleep under it as normal. A bed can be built or moved under a standing lean-to, and the lean-to stays if the bed is removed.
 6. A pawn waking from sleep under cover has no "Slept outside". On a sleeping spot or bare ground it still gets "Slept on ground". If the night was cold or hot, the cold or heat thought only appears when the temperature was more than 5°C past the pawn's normal comfort.

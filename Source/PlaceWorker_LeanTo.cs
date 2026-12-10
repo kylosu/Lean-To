@@ -4,8 +4,8 @@ using Verse;
 
 namespace LeanTo;
 
-/// <summary>A lean-to goes on empty ground, or exactly over a bed (built, blueprint or frame) with the same footprint and
-/// rotation. Another lean-to and any other edifice block it. Vanilla already lets a non-edifice sit over a bed, so this only
+/// <summary>A lean-to goes on empty ground, or exactly over a bed (built, blueprint or frame) with the same footprint, facing
+/// the bed's way or the opposite way. Another lean-to and any other edifice block it. Vanilla already lets a non-edifice sit over a bed, so this only
 /// adds the rules vanilla lacks.</summary>
 public class PlaceWorker_LeanTo : PlaceWorker
 {
@@ -42,10 +42,13 @@ public class PlaceWorker_LeanTo : PlaceWorker
         var bedDef = (ThingDef)GenConstruct.BuiltDefOf(bed.def);
         var bedRect = GenAdj.OccupiedRect(bed.Position, bed.Rotation, bedDef.Size);
         if (otherBed) return "LeanTo_PlacePartialBed".Translate();
-        if (bedRect == rect && bed.Rotation == rot) return true;
-        // Turning the lean-to to the bed's rotation at the same spot would cover the bed exactly (an even-sized footprint
-        // shifts by a cell when it turns, so the rotation is wrong even though the rectangles differ): tell the player to turn it.
-        if (bed.Rotation != rot && bedRect == GenAdj.OccupiedRect(loc, bed.Rotation, ((ThingDef)checkingDef).Size))
+        // Facing either way along the bed is fine: the player picks which end the roof rises over.
+        if (bedRect == rect && (bed.Rotation == rot || bed.Rotation == rot.Opposite)) return true;
+        // Turning the lean-to at the same spot would cover the bed exactly (an even-sized footprint shifts by a cell when it
+        // turns, so the rotation is wrong even though the rectangles differ): tell the player to turn it.
+        var size = ((ThingDef)checkingDef).Size;
+        if ((bed.Rotation != rot && bedRect == GenAdj.OccupiedRect(loc, bed.Rotation, size))
+            || (bed.Rotation.Opposite != rot && bedRect == GenAdj.OccupiedRect(loc, bed.Rotation.Opposite, size)))
             return "LeanTo_PlaceWrongRotation".Translate();
         return "LeanTo_PlacePartialBed".Translate();
     }

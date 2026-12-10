@@ -149,6 +149,12 @@ public sealed class PlacementBatch : LeanToBatch
                             var r = PlacementKit.CanPlace(ctx, lt, fixture, rot);
                             checks++;
                             if (!r.Accepted) failures.Add($"{lt} over {name} {bed} {rot}: {r.Reason}");
+                            // Facing the opposite way over the same cells is accepted too; an even footprint shifts a cell when it turns.
+                            var bedRect = GenAdj.OccupiedRect(fixture, rot, Kit.Def(bed).Size);
+                            var flipped = bedRect.Cells.FirstOrDefault(c => GenAdj.OccupiedRect(c, rot.Opposite, Kit.Def(lt).Size) == bedRect);
+                            var rf = PlacementKit.CanPlace(ctx, lt, flipped, rot.Opposite);
+                            checks++;
+                            if (!rf.Accepted) failures.Add($"{lt} {rot.Opposite} over {name} {bed} {rot}: {rf.Reason}");
                         }
                     }
                 }
